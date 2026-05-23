@@ -1220,6 +1220,61 @@ function applyBitrateToCall(call) {
   } catch(e) { console.warn('[CastLab] Erro ao aplicar bitrate:', e); }
 }
 
+// SDP modification to force video bitrate and stereo opus audio
+function modifySdp(sdp) {
+  const q = QUALITY[selectedQ];
+  let lines = sdp.split('\r\n');
+  if (lines.length === 1) lines = sdp.split('\n');
+  
+  let videoIndex = -1;
+  let audioIndex = -1;
+  
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].indexOf('m=video') === 0) videoIndex = i;
+    if (lines[i].indexOf('m=audio') === 0) audioIndex = i;
+  }
+  
+  if (videoIndex !== -1) {
+    let nextMediaIndex = lines.length;
+    for (let i = videoIndex + 1; i < lines.length; i++) {
+      if (lines[i].indexOf('m=') === 0) {
+        nextMediaIndex = i;
+        break;
+      }
+    }
+    
+    for (let i = videoIndex + 1; i < nextMediaIndex; i++) {
+      if (lines[i].indexOf('b=AS:') === 0 || lines[i].indexOf('b=TIAS:') === 0) {
+        lines.splice(i, 1);
+        nextMediaIndex--;
+        i--;
+      }
+    }
+    
+    const bitrateKbps = Math.round(q.bitrate / 1000);
+    lines.splice(videoIndex + 1, 0, `b=AS:${bitrateKbps}`);
+    if (audioIndex > videoIndex) audioIndex++;
+  }
+  
+  if (audioIndex !== -1) {
+    let nextMediaIndex = lines.length;
+    for (let i = audioIndex + 1; i < lines.length; i++) {
+      if (lines[i].indexOf('m=') === 0) {
+        nextMediaIndex = i;
+        break;
+      }
+    }
+    
+    for (let i = audioIndex + 1; i < nextMediaIndex; i++) {
+      if (lines[i].indexOf('a=fmtp:') !== -1 && lines[i].toLowerCase().indexOf('opus') !== -1) {
+        lines[i] = lines[i] + ';stereo=1;sprop-stereo=1;maxaveragebitrate=510000';
+      }
+    }
+  }
+  
+  return lines.join('\r\n');
+}
+
 // ══════════════════════════════════════════════════════════
 //  HOST — START
 // ══════════════════════════════════════════════════════════
@@ -1317,7 +1372,7 @@ function initHostPeer() {
         return;
       }
       console.log('[CastLab Host] Ligando de volta para o viewer:', conn.peer);
-      const call = hostPeer.call(conn.peer, localStream);
+      const call = hostPeer.call(conn.peer, localStream, { sdpTransform: modifySdp });
       
       const viewerConn = { peerId: conn.peer, conn, call };
       activeConns.push(viewerConn);
