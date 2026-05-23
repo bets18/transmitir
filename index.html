@@ -1103,6 +1103,7 @@ let prevBytes      = 0;
 let prevTs         = 0;
 let viewerPeerInst = null;
 let viewerHudTimer = null;
+let unmuteListener = null;
 
 // ─── PARTICLES ───────────────────────────────────────────
 (function initParticles() {
@@ -1497,7 +1498,25 @@ function connectToHost(code) {
       console.log('[CastLab Viewer] Fluxo de vídeo recebido com sucesso.');
       const video = document.getElementById('stream-video');
       video.srcObject = stream;
-      video.play().catch(e => console.warn('[CastLab Viewer] Autoplay bloqueado pelo navegador.', e));
+      
+      video.play().catch(e => {
+        console.warn('[CastLab Viewer] Autoplay bloqueado pelo navegador. Tentando reproduzir mudo...', e);
+        video.muted = true;
+        video.play().then(() => {
+          showToast('🔊 Clique em qualquer lugar para ativar o som');
+          
+          if (unmuteListener) {
+            document.removeEventListener('click', unmuteListener);
+          }
+          unmuteListener = () => {
+            video.muted = false;
+            showToast('🔊 Áudio ativado!');
+            document.removeEventListener('click', unmuteListener);
+            unmuteListener = null;
+          };
+          document.addEventListener('click', unmuteListener);
+        }).catch(err => console.error('[CastLab Viewer] Erro ao reproduzir vídeo mudo:', err));
+      });
 
       document.getElementById('viewer-overlay').style.display = 'none';
       setViewerStatus('live', '✓ Conectado');
@@ -1562,8 +1581,16 @@ function disconnectViewer() {
   }
   clearInterval(viewerHudTimer);
 
+  if (unmuteListener) {
+    document.removeEventListener('click', unmuteListener);
+    unmuteListener = null;
+  }
+
   const video = document.getElementById('stream-video');
-  if (video) video.srcObject = null;
+  if (video) {
+    video.srcObject = null;
+    video.muted = false;
+  }
 
   document.getElementById('viewer-fullscreen-wrap').classList.remove('active');
   document.getElementById('viewer-fullscreen-wrap').classList.remove('show-cursor');
