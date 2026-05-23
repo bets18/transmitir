@@ -1361,10 +1361,6 @@ function initHostPeer() {
   });
 }
 
-def cleanupViewer(peerId):
-    # This is placeholder, Python script writes JS text so this is fine
-    pass
-
 function cleanupViewer(peerId) {
   const index = activeConns.findIndex(c => c.peerId === peerId);
   if (index !== -1) {
