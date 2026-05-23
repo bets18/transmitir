@@ -1052,74 +1052,8 @@ input[type=text]::placeholder {
 
 <script>
 // ══════════════════════════════════════════════════════════
-//  CASTLAB 2.0 — PROFESSIONAL SCREEN BROADCAST ENGINE
-//  WITH FULL DEBUG LOGGING
+//  CASTLAB 2.2 — SCREEN BROADCAST ENGINE (P2P REVERSE-CALL)
 // ══════════════════════════════════════════════════════════
-
-// ─── DEBUG LOG SYSTEM ────────────────────────────────────
-const _logStart = Date.now();
-function dbg(tag, msg, data) {
-  const elapsed = ((Date.now() - _logStart) / 1000).toFixed(2);
-  const prefix = `[CastLab +${elapsed}s] [${tag}]`;
-  if (data !== undefined) {
-    console.log(`%c${prefix}%c ${msg}`, 'color:#00d4ff;font-weight:bold', 'color:#e8ecf4', data);
-  } else {
-    console.log(`%c${prefix}%c ${msg}`, 'color:#00d4ff;font-weight:bold', 'color:#e8ecf4');
-  }
-  // Also add to on-screen debug panel
-  addDebugLine(`[${elapsed}s] [${tag}] ${msg}` + (data !== undefined ? ' → ' + JSON.stringify(data) : ''));
-}
-
-function dbgError(tag, msg, data) {
-  const elapsed = ((Date.now() - _logStart) / 1000).toFixed(2);
-  const prefix = `[CastLab +${elapsed}s] [${tag}]`;
-  console.error(`${prefix} ${msg}`, data || '');
-  addDebugLine(`❌ [${elapsed}s] [${tag}] ${msg}` + (data !== undefined ? ' → ' + JSON.stringify(data) : ''));
-}
-
-function dbgWarn(tag, msg, data) {
-  const elapsed = ((Date.now() - _logStart) / 1000).toFixed(2);
-  const prefix = `[CastLab +${elapsed}s] [${tag}]`;
-  console.warn(`${prefix} ${msg}`, data || '');
-  addDebugLine(`⚠️ [${elapsed}s] [${tag}] ${msg}` + (data !== undefined ? ' → ' + JSON.stringify(data) : ''));
-}
-
-// On-screen debug panel
-function createDebugPanel() {
-  const panel = document.createElement('div');
-  panel.id = 'debug-panel';
-  panel.style.cssText = `
-    position:fixed; bottom:0; left:0; right:0; max-height:200px; overflow-y:auto;
-    background:rgba(0,0,0,0.92); color:#0f0; font-family:'JetBrains Mono',monospace;
-    font-size:10px; padding:8px 12px; z-index:99999; border-top:2px solid #00d4ff;
-    line-height:1.5; display:block;
-  `;
-  panel.innerHTML = '<div style="color:#00d4ff;font-weight:bold;margin-bottom:4px">═══ CASTLAB DEBUG CONSOLE ═══ (pressione F2 para esconder)</div>';
-  document.body.appendChild(panel);
-  return panel;
-}
-
-let debugPanel = null;
-function addDebugLine(text) {
-  if (!debugPanel) {
-    if (document.body) debugPanel = createDebugPanel();
-    else return;
-  }
-  const line = document.createElement('div');
-  line.textContent = text;
-  if (text.includes('❌')) line.style.color = '#ff3355';
-  else if (text.includes('⚠️')) line.style.color = '#ffaa00';
-  else if (text.includes('✅')) line.style.color = '#00ff88';
-  debugPanel.appendChild(line);
-  debugPanel.scrollTop = debugPanel.scrollHeight;
-}
-
-// Toggle debug panel with F2
-document.addEventListener('keydown', e => {
-  if (e.key === 'F2' && debugPanel) {
-    debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
-  }
-});
 
 // ─── CONFIG ──────────────────────────────────────────────
 const QUALITY = {
@@ -1143,9 +1077,7 @@ const ICE_SERVERS = [
   { urls: 'turns:openrelay.metered.ca:443', username:'openrelayproject', credential:'openrelayproject' },
 ];
 
-// DEBUG LEVEL 3 = MAXIMUM PEERJS LOGGING
 const PEER_OPTIONS = {
-  debug: 3,
   config: {
     iceServers: ICE_SERVERS,
     iceTransportPolicy: 'all',
@@ -1155,19 +1087,10 @@ const PEER_OPTIONS = {
   }
 };
 
-dbg('INIT', 'CastLab 2.0 carregando...');
-dbg('INIT', 'Protocolo: ' + location.protocol);
-dbg('INIT', 'URL: ' + location.href);
-dbg('INIT', 'ICE Servers configurados:', ICE_SERVERS.length + ' servers');
-
-if (location.protocol === 'file:') {
-  dbgWarn('INIT', '⚠️ Abrindo via file:// — WebRTC pode falhar entre dispositivos! Use um servidor HTTP.');
-}
-
 // ─── STATE ───────────────────────────────────────────────
 let hostPeer       = null;
 let localStream    = null;
-let activeConns    = [];
+let activeConns    = []; // Array of objects: { peerId, conn, call }
 let viewerCount    = 0;
 let selectedQ      = 'ultra';
 let audioEnabled   = true;
@@ -1184,6 +1107,7 @@ let viewerHudTimer = null;
 // ─── PARTICLES ───────────────────────────────────────────
 (function initParticles() {
   const canvas = document.getElementById('particles-canvas');
+  if (!canvas) return;
   const ctx = canvas.getContext('2d');
   let particles = [];
   const PARTICLE_COUNT = 50;
@@ -1223,7 +1147,6 @@ let viewerHudTimer = null;
       ctx.fill();
     });
 
-    // Draw lines between close particles
     for (let i = 0; i < particles.length; i++) {
       for (let j = i + 1; j < particles.length; j++) {
         const dx = particles[i].x - particles[j].x;
@@ -1275,7 +1198,7 @@ function selectQuality(q, el) {
 }
 
 function applyBitrateToAll() {
-  activeConns.forEach(call => applyBitrateToCall(call));
+  activeConns.forEach(vc => applyBitrateToCall(vc.call));
 }
 
 function applyBitrateToCall(call) {
@@ -1289,26 +1212,23 @@ function applyBitrateToCall(call) {
         if (!params.encodings || !params.encodings.length) params.encodings = [{}];
         params.encodings[0].maxBitrate = q.bitrate;
         params.encodings[0].maxFramerate = q.frameRate;
-        // CRITICAL: maintain framerate for smooth 60fps like Twitch
         params.degradationPreference = 'maintain-framerate';
         sender.setParameters(params).catch(() => {});
       }
     });
-  } catch(e) { console.warn('[CastLab] applyBitrate error:', e); }
+  } catch(e) { console.warn('[CastLab] Erro ao aplicar bitrate:', e); }
 }
 
 // ══════════════════════════════════════════════════════════
 //  HOST — START
 // ══════════════════════════════════════════════════════════
 async function startHost() {
-  dbg('HOST', '▶ startHost() chamado. Qualidade: ' + selectedQ);
+  console.log('[CastLab Host] Iniciando transmissão. Qualidade:', selectedQ);
   const q = QUALITY[selectedQ];
-  dbg('HOST', 'Configuração:', q);
   setHostStatus('connecting', 'Capturando tela...');
   document.getElementById('btn-start').disabled = true;
 
   try {
-    dbg('HOST', 'Chamando getDisplayMedia...');
     localStream = await navigator.mediaDevices.getDisplayMedia({
       video: {
         width: { ideal: q.width, max: 1920 },
@@ -1329,58 +1249,47 @@ async function startHost() {
       selfBrowserSurface: 'exclude',
       systemAudio: 'include'
     });
-    dbg('HOST', '✅ getDisplayMedia OK. Tracks:', localStream.getTracks().map(t => t.kind + ':' + t.label + ':' + t.readyState));
+    console.log('[CastLab Host] Captura realizada com sucesso.');
   } catch(e) {
-    dbgError('HOST', 'getDisplayMedia FALHOU:', e.message);
+    console.error('[CastLab Host] Erro na captura de tela:', e);
     setHostStatus('error', 'Captura cancelada ou negada.');
     document.getElementById('btn-start').disabled = false;
     return;
   }
 
-  // Set content hints
   const videoTrack = localStream.getVideoTracks()[0];
   if (videoTrack) {
     try { videoTrack.contentHint = 'motion'; } catch(e) {}
     const settings = videoTrack.getSettings();
-    dbg('HOST', '✅ Capture settings:', settings.width + '×' + settings.height + ' @' + settings.frameRate + 'fps');
     document.getElementById('chip-res').textContent = `${settings.width||'?'}×${settings.height||'?'}`;
     document.getElementById('stat-res').textContent = `${settings.width||'?'}×${settings.height||'?'}`;
+    videoTrack.addEventListener('ended', () => {
+      console.log('[CastLab Host] Captura encerrada pelo sistema.');
+      stopHost();
+    });
   }
 
-  // Show preview
   const pv = document.getElementById('preview-video');
   pv.srcObject = localStream;
   document.getElementById('preview-placeholder').style.display = 'none';
   document.getElementById('preview-wrap').classList.add('streaming');
 
-  setHostStatus('connecting', 'Conectando ao servidor de sinalização...');
-  dbg('HOST', 'Iniciando PeerJS...');
+  setHostStatus('connecting', 'Conectando ao servidor...');
   initHostPeer();
-
-  videoTrack.addEventListener('ended', () => {
-    dbg('HOST', 'Track de vídeo encerrado pelo browser/usuário');
-    stopHost();
-  });
 }
 
-// ─── INIT HOST PEER ──────────────────────────────────────
 function initHostPeer() {
   if (hostPeer) {
-    dbg('HOST', 'Destruindo peer anterior...');
     try { hostPeer.destroy(); } catch(e) {}
   }
 
   const code = genCode();
   currentRoomCode = code;
-  dbg('HOST', '🔑 Código gerado: "' + code + '"');
-  dbg('HOST', 'Criando new Peer("' + code + '", options)...');
-  dbg('HOST', 'PeerJS vai se conectar a: 0.peerjs.com (servidor padrão)');
-
+  console.log('[CastLab Host] Gerando código de sala:', code);
   hostPeer = new Peer(code, PEER_OPTIONS);
 
   hostPeer.on('open', id => {
-    dbg('HOST', '✅ PEER OPEN! ID registrado no servidor: "' + id + '"');
-    dbg('HOST', '✅ O host está PRONTO para receber conexões!');
+    console.log('[CastLab Host] Registrado no servidor com o ID:', id);
     currentRoomCode = id;
     document.getElementById('room-code-display').textContent = formatCodeDisplay(id);
     isHosting = true;
@@ -1398,70 +1307,45 @@ function initHostPeer() {
     startStatsPolling();
   });
 
-  hostPeer.on('call', call => {
-    dbg('HOST', '📞 Recebendo chamada de viewer! Peer remoto: ' + call.peer);
-    dbg('HOST', 'Respondendo com localStream (tracks: ' + (localStream ? localStream.getTracks().length : 'NULL!') + ')');
-    call.answer(localStream);
-    viewerCount++;
-    updateViewers();
-
-    // Monitor ICE state
-    if (call.peerConnection) {
-      dbg('HOST', 'PeerConnection criada. ICE state: ' + call.peerConnection.iceConnectionState);
-      call.peerConnection.addEventListener('iceconnectionstatechange', () => {
-        const state = call.peerConnection.iceConnectionState;
-        dbg('HOST-ICE', 'ICE state changed → ' + state);
-        if (state === 'connected' || state === 'completed') {
-          dbg('HOST-ICE', '✅ ICE CONECTADO! Stream deve estar fluindo.');
-          setTimeout(() => applyBitrateToCall(call), 300);
-        } else if (state === 'failed') {
-          dbgError('HOST-ICE', '❌ ICE FALHOU! Possível firewall/NAT bloqueando.');
-        } else if (state === 'disconnected') {
-          dbgWarn('HOST-ICE', 'ICE desconectou. Pode reconectar automaticamente...');
-        }
-      });
-
-      call.peerConnection.addEventListener('icegatheringstatechange', () => {
-        dbg('HOST-ICE', 'ICE gathering state: ' + call.peerConnection.iceGatheringState);
-      });
-
-      call.peerConnection.addEventListener('icecandidate', e => {
-        if (e.candidate) {
-          dbg('HOST-ICE', 'Candidato ICE: ' + e.candidate.type + ' ' + e.candidate.protocol + ' ' + e.candidate.address);
-        } else {
-          dbg('HOST-ICE', 'Coleta de candidatos ICE finalizada.');
-        }
-      });
-    } else {
-      dbgError('HOST', '⚠️ call.peerConnection é NULL!');
-    }
-
-    call.on('close', () => {
-      dbg('HOST', 'Viewer desconectou. Peer: ' + call.peer);
-      viewerCount = Math.max(0, viewerCount - 1);
-      activeConns = activeConns.filter(c => c !== call);
-      updateViewers();
-    });
-
-    call.on('error', (e) => {
-      dbgError('HOST', 'Erro na call com viewer:', e);
-      viewerCount = Math.max(0, viewerCount - 1);
-      activeConns = activeConns.filter(c => c !== call);
-      updateViewers();
-    });
-
-    activeConns.push(call);
-    dbg('HOST', 'Total de conexões ativas: ' + activeConns.length);
-  });
-
   hostPeer.on('connection', conn => {
-    dbg('HOST', '📡 Data connection recebida de: ' + conn.peer);
+    console.log('[CastLab Host] Nova conexão de dados de:', conn.peer);
+    
+    conn.on('open', () => {
+      if (!localStream) {
+        console.warn('[CastLab Host] Chamada rejeitada: sem stream ativo.');
+        return;
+      }
+      console.log('[CastLab Host] Ligando de volta para o viewer:', conn.peer);
+      const call = hostPeer.call(conn.peer, localStream);
+      
+      const viewerConn = { peerId: conn.peer, conn, call };
+      activeConns.push(viewerConn);
+      viewerCount = activeConns.length;
+      updateViewers();
+
+      const cleanup = () => {
+        cleanupViewer(conn.peer);
+      };
+
+      call.on('close', cleanup);
+      call.on('error', cleanup);
+      conn.on('close', cleanup);
+      conn.on('error', cleanup);
+
+      if (call.peerConnection) {
+        call.peerConnection.addEventListener('iceconnectionstatechange', () => {
+          const state = call.peerConnection.iceConnectionState;
+          if (state === 'connected' || state === 'completed') {
+            setTimeout(() => applyBitrateToCall(call), 500);
+          }
+        });
+      }
+    });
   });
 
   hostPeer.on('error', err => {
-    dbgError('HOST', 'PEER ERROR! type="' + err.type + '" message="' + err.message + '"');
+    console.error('[CastLab Host] Erro no Peer:', err);
     if (err.type === 'unavailable-id') {
-      dbgWarn('HOST', 'ID já em uso! Gerando novo código...');
       setTimeout(initHostPeer, 500);
     } else {
       setHostStatus('error', 'Erro: ' + (err.type || err.message));
@@ -1470,35 +1354,58 @@ function initHostPeer() {
   });
 
   hostPeer.on('disconnected', () => {
-    dbgWarn('HOST', 'Desconectado do servidor de sinalização!');
-    if (isHosting) {
-      setHostStatus('connecting', 'Reconectando...');
-      dbg('HOST', 'Tentando reconnect em 1s...');
-      setTimeout(() => {
-        if (isHosting && hostPeer && !hostPeer.destroyed) {
-          dbg('HOST', 'Chamando hostPeer.reconnect()...');
-          hostPeer.reconnect();
-        }
-      }, 1000);
+    console.warn('[CastLab Host] Desconectado do servidor. Tentando reconectar...');
+    if (isHosting && hostPeer && !hostPeer.destroyed) {
+      hostPeer.reconnect();
     }
   });
+}
 
-  hostPeer.on('close', () => {
-    dbg('HOST', 'Peer fechado definitivamente.');
-  });
+def cleanupViewer(peerId):
+    # This is placeholder, Python script writes JS text so this is fine
+    pass
+
+function cleanupViewer(peerId) {
+  const index = activeConns.findIndex(c => c.peerId === peerId);
+  if (index !== -1) {
+    console.log('[CastLab Host] Limpando conexão do viewer:', peerId);
+    const vc = activeConns[index];
+    activeConns.splice(index, 1);
+    viewerCount = activeConns.length;
+    updateViewers();
+    try { vc.call.close(); } catch(e) {}
+    try { vc.conn.close(); } catch(e) {}
+  }
 }
 
 // ══════════════════════════════════════════════════════════
 //  HOST — STOP
 // ══════════════════════════════════════════════════════════
 function stopHost() {
-  dbg('HOST', '⏹ stopHost() chamado.');
+  console.log('[CastLab Host] Parando transmissão...');
   isHosting = false;
-  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-  if (hostPeer) { try { hostPeer.destroy(); } catch(e) {} hostPeer = null; }
-  activeConns = []; viewerCount = 0;
-  prevBytes = 0; prevTs = 0;
-  clearInterval(uptimeInterval); clearInterval(statsInterval);
+  
+  if (localStream) { 
+    localStream.getTracks().forEach(t => t.stop()); 
+    localStream = null; 
+  }
+  
+  if (hostPeer) { 
+    try { hostPeer.destroy(); } catch(e) {} 
+    hostPeer = null; 
+  }
+
+  activeConns.forEach(vc => {
+    try { vc.call.close(); } catch(e) {}
+    try { vc.conn.close(); } catch(e) {}
+  });
+  activeConns = [];
+  viewerCount = 0;
+  prevBytes = 0;
+  prevTs = 0;
+
+  clearInterval(uptimeInterval);
+  clearInterval(statsInterval);
 
   document.getElementById('preview-video').srcObject = null;
   document.getElementById('preview-placeholder').style.display = '';
@@ -1518,246 +1425,129 @@ function stopHost() {
 
   setHostStatus('off', 'Transmissão encerrada.');
   updateViewers();
-  console.log('[CastLab] Host stopped.');
 }
 
 // ══════════════════════════════════════════════════════════
-//  VIEWER — JOIN (HEAVILY DEBUGGED)
+//  VIEWER — JOIN
 // ══════════════════════════════════════════════════════════
+let retryCount = 0;
+const MAX_RETRIES = 5;
+let retryTimeout = null;
+
 function joinRoom() {
   let code = document.getElementById('join-input').value.trim();
-  dbg('VIEWER', '▶ joinRoom() chamado. Código digitado: "' + code + '"');
+  console.log('[CastLab Viewer] Iniciando conexão à sala:', code);
 
   if (!code) { showToast('⚠ Digite o código da sala!'); return; }
-
-  // Normalize: display is uppercase, PeerJS IDs are lowercase
   code = code.toLowerCase();
-  dbg('VIEWER', 'Código normalizado (lowercase): "' + code + '"');
 
-  // Clean up any previous viewer
-  if (viewerPeerInst) {
-    dbg('VIEWER', 'Destruindo viewer peer anterior...');
-    try { viewerPeerInst.destroy(); } catch(e) {}
-    viewerPeerInst = null;
-  }
+  disconnectViewer();
 
   document.getElementById('viewer-hint').style.display = 'none';
   document.getElementById('viewer-status').style.display = '';
-  setViewerStatus('connecting', 'Conectando ao servidor...');
+  setViewerStatus('connecting', 'Conectando...');
 
-  // Open fullscreen viewer overlay
   const wrap = document.getElementById('viewer-fullscreen-wrap');
   wrap.classList.add('active');
   wrap.classList.add('show-cursor');
   document.getElementById('viewer-overlay').style.display = '';
   document.getElementById('viewer-overlay-text').textContent = 'CONECTANDO...';
   showConnectingSub('Estabelecendo conexão P2P');
-  // Make sure spinner is visible
   const spinner = document.querySelector('#viewer-overlay .connecting-ring');
   if (spinner) spinner.style.display = '';
 
-  let retryCount = 0;
-  const MAX_RETRIES = 4;
-
-  function createViewerAndCall() {
-    dbg('VIEWER', '═══ TENTATIVA ' + (retryCount + 1) + '/' + (MAX_RETRIES + 1) + ' ═══');
-    dbg('VIEWER', 'Criando novo Peer (viewer) para se conectar ao servidor de sinalização...');
-
-    // CRITICAL FIX: Always create a FRESH peer instance for each attempt
-    // PeerJS marks a peer as unusable after peer-unavailable error
-    if (viewerPeerInst) {
-      try { viewerPeerInst.destroy(); } catch(e) {}
-      viewerPeerInst = null;
-    }
-
-    viewerPeerInst = new Peer(PEER_OPTIONS);
-
-    let connectionTimeout = null;
-    let streamReceived = false;
-
-    viewerPeerInst.on('open', viewerId => {
-      dbg('VIEWER', '✅ Viewer peer OPEN! Nosso ID temporário: "' + viewerId + '"');
-      dbg('VIEWER', 'Agora chamando host com código: "' + code + '"');
-
-      // Create empty MediaStream (PeerJS requires a stream to call)
-      const emptyStream = new MediaStream();
-      dbg('VIEWER', 'Criou MediaStream vazio para a chamada');
-
-      const call = viewerPeerInst.call(code, emptyStream);
-
-      if (!call) {
-        dbgError('VIEWER', '❌ peer.call() retornou NULL!');
-        dbgError('VIEWER', 'Possíveis causas:');
-        dbgError('VIEWER', '  1. O peer do viewer não está totalmente conectado');
-        dbgError('VIEWER', '  2. Bug interno do PeerJS');
-
-        if (retryCount < MAX_RETRIES) {
-          retryCount++;
-          const delay = 2000 * retryCount;
-          dbg('VIEWER', 'Retry em ' + delay + 'ms...');
-          document.getElementById('viewer-overlay-text').textContent = 'TENTATIVA ' + (retryCount + 1) + '...';
-          setTimeout(createViewerAndCall, delay);
-        } else {
-          setViewerStatus('error', 'Falha ao conectar após ' + (MAX_RETRIES + 1) + ' tentativas.');
-          document.getElementById('viewer-overlay-text').textContent = 'FALHA NA CONEXÃO';
-          showConnectingSub('peer.call retornou null repetidamente');
-          hideConnectingSpinner();
-        }
-        return;
-      }
-
-      dbg('VIEWER', '✅ peer.call() retornou objeto de chamada. Aguardando resposta do host...');
-
-      // Timeout for this attempt
-      connectionTimeout = setTimeout(() => {
-        if (streamReceived) return;
-        dbgWarn('VIEWER', '⏰ Timeout de 15s atingido nesta tentativa');
-
-        if (retryCount < MAX_RETRIES) {
-          retryCount++;
-          dbg('VIEWER', 'Criando novo peer para tentativa ' + (retryCount + 1) + '...');
-          document.getElementById('viewer-overlay-text').textContent = 'TENTATIVA ' + (retryCount + 1) + '...';
-          showConnectingSub('Reconectando...');
-          setTimeout(createViewerAndCall, 1000);
-        } else {
-          dbgError('VIEWER', '❌ Todas as tentativas esgotadas!');
-          setViewerStatus('error', 'Tempo esgotado. Host pode não estar online.');
-          document.getElementById('viewer-overlay-text').textContent = 'TEMPO ESGOTADO';
-          showConnectingSub('Verifique se o host está online e o código está correto');
-          hideConnectingSpinner();
-        }
-      }, 15000);
-
-      // Monitor ICE connection on viewer side
-      if (call.peerConnection) {
-        dbg('VIEWER-ICE', 'PeerConnection existe. ICE state: ' + call.peerConnection.iceConnectionState);
-
-        call.peerConnection.addEventListener('iceconnectionstatechange', () => {
-          const state = call.peerConnection.iceConnectionState;
-          dbg('VIEWER-ICE', 'ICE state → ' + state);
-          if (state === 'connected' || state === 'completed') {
-            dbg('VIEWER-ICE', '✅ ICE CONECTADO no viewer!');
-          } else if (state === 'failed') {
-            dbgError('VIEWER-ICE', '❌ ICE FALHOU! Possível firewall/NAT. Tentando TURN...');
-          } else if (state === 'checking') {
-            dbg('VIEWER-ICE', '🔍 Checando candidatos ICE...');
-          }
-        });
-
-        call.peerConnection.addEventListener('icecandidate', e => {
-          if (e.candidate) {
-            dbg('VIEWER-ICE', 'Candidato: ' + e.candidate.type + ' ' + e.candidate.protocol + ' ' + (e.candidate.address || ''));
-          }
-        });
-
-        call.peerConnection.addEventListener('signalingstatechange', () => {
-          dbg('VIEWER-ICE', 'Signaling state: ' + call.peerConnection.signalingState);
-        });
-      } else {
-        dbgWarn('VIEWER', 'call.peerConnection ainda não existe (pode aparecer depois)');
-      }
-
-      call.on('stream', stream => {
-        streamReceived = true;
-        clearTimeout(connectionTimeout);
-        dbg('VIEWER', '✅✅✅ STREAM RECEBIDO! ✅✅✅');
-        dbg('VIEWER', 'Tracks recebidas:', stream.getTracks().map(t => t.kind + ':' + t.label + ':' + t.readyState));
-
-        const video = document.getElementById('stream-video');
-        video.srcObject = stream;
-        video.play().catch(e => dbgWarn('VIEWER', 'video.play() erro (pode precisar interação):', e.message));
-
-        document.getElementById('viewer-overlay').style.display = 'none';
-        setViewerStatus('live', '✓ Stream recebido');
-        showToast('🎬 Conectado! Double-click para tela cheia');
-
-        startViewerHud(call);
-      });
-
-      call.on('close', () => {
-        clearTimeout(connectionTimeout);
-        dbg('VIEWER', 'Call fechada pelo host.');
-        setViewerStatus('error', 'Host encerrou a transmissão.');
-        document.getElementById('viewer-overlay').style.display = '';
-        document.getElementById('viewer-overlay-text').textContent = 'TRANSMISSÃO ENCERRADA';
-        showConnectingSub('O host parou de transmitir');
-        hideConnectingSpinner();
-      });
-
-      call.on('error', e => {
-        clearTimeout(connectionTimeout);
-        dbgError('VIEWER', 'Call ERROR:', e);
-
-        if (retryCount < MAX_RETRIES) {
-          retryCount++;
-          dbg('VIEWER', 'Retry após erro. Tentativa ' + (retryCount + 1) + '...');
-          setTimeout(createViewerAndCall, 2000 * retryCount);
-        } else {
-          setViewerStatus('error', 'Erro de conexão.');
-          document.getElementById('viewer-overlay-text').textContent = 'ERRO DE CONEXÃO';
-          showConnectingSub(e?.type || e?.message || 'Falha na conexão P2P');
-          hideConnectingSpinner();
-        }
-      });
-    });
-
-    viewerPeerInst.on('error', err => {
-      dbgError('VIEWER', 'PEER ERROR! type="' + err.type + '" message="' + err.message + '"');
-
-      if (err.type === 'peer-unavailable') {
-        dbgError('VIEWER', '❌ peer-unavailable = O ID "' + code + '" NÃO EXISTE no servidor PeerJS!');
-        dbgError('VIEWER', 'Possíveis causas:');
-        dbgError('VIEWER', '  1. O host não está mais online');
-        dbgError('VIEWER', '  2. O código foi digitado errado');
-        dbgError('VIEWER', '  3. O host usou um servidor PeerJS diferente');
-        dbgError('VIEWER', '  4. O servidor PeerJS perdeu o registro do host');
-
-        if (retryCount < MAX_RETRIES) {
-          retryCount++;
-          const delay = 2500 * retryCount;
-          dbg('VIEWER', 'RECRIANDO peer e tentando novamente em ' + delay + 'ms...');
-          document.getElementById('viewer-overlay-text').textContent = 'SALA NÃO ENCONTRADA · TENTATIVA ' + (retryCount + 1) + '...';
-          showConnectingSub('O host pode estar se reconectando...');
-          setTimeout(createViewerAndCall, delay);
-        } else {
-          setViewerStatus('error', 'Sala não encontrada após ' + (MAX_RETRIES + 1) + ' tentativas.');
-          document.getElementById('viewer-overlay-text').textContent = 'SALA NÃO ENCONTRADA';
-          showConnectingSub('Verifique se o host está online e o código está certo');
-          hideConnectingSpinner();
-        }
-      } else if (err.type === 'network' || err.type === 'server-error') {
-        dbgError('VIEWER', '❌ Erro de rede/servidor PeerJS!');
-        if (retryCount < MAX_RETRIES) {
-          retryCount++;
-          setTimeout(createViewerAndCall, 3000);
-        } else {
-          setViewerStatus('error', 'Erro de rede: ' + err.type);
-          document.getElementById('viewer-overlay-text').textContent = 'ERRO DE REDE';
-          showConnectingSub('Servidor PeerJS indisponível');
-          hideConnectingSpinner();
-        }
-      } else {
-        setViewerStatus('error', 'Erro: ' + (err.type || 'desconhecido'));
-        document.getElementById('viewer-overlay-text').textContent = 'ERRO: ' + (err.type || 'DESCONHECIDO').toUpperCase();
-        showConnectingSub(err.message || 'Tente novamente');
-        hideConnectingSpinner();
-      }
-    });
-
-    viewerPeerInst.on('close', () => {
-      dbg('VIEWER', 'Peer fechado.');
-    });
-
-    viewerPeerInst.on('disconnected', () => {
-      dbgWarn('VIEWER', 'Desconectado do servidor de sinalização.');
-    });
-  }
-
-  // Start the first attempt
-  createViewerAndCall();
+  retryCount = 0;
+  connectToHost(code);
 }
 
-// ─── VIEWER HELPERS ──────────────────────────────────────
+function connectToHost(code) {
+  if (viewerPeerInst) {
+    try { viewerPeerInst.destroy(); } catch(e) {}
+    viewerPeerInst = null;
+  }
+
+  viewerPeerInst = new Peer(PEER_OPTIONS);
+  let localConn = null;
+  let connectionTimeout = null;
+
+  viewerPeerInst.on('open', viewerId => {
+    console.log('[CastLab Viewer] Conectado ao servidor de sinalização. ID:', viewerId);
+    
+    localConn = viewerPeerInst.connect(code);
+    
+    connectionTimeout = setTimeout(() => {
+      handleConnectionFailure(code, 'Tempo limite de conexão esgotado');
+    }, 12000);
+
+    localConn.on('open', () => {
+      console.log('[CastLab Viewer] Conexão de dados aberta. Aguardando chamada do Host...');
+      showConnectingSub('Aguardando stream do host...');
+    });
+
+    localConn.on('close', () => {
+      if (document.getElementById('stream-video').srcObject) {
+        showToast('A transmissão foi encerrada.');
+        disconnectViewer();
+      }
+    });
+  });
+
+  viewerPeerInst.on('call', call => {
+    console.log('[CastLab Viewer] Recebendo chamada de vídeo do host.');
+    clearTimeout(connectionTimeout);
+    call.answer();
+
+    call.on('stream', stream => {
+      console.log('[CastLab Viewer] Fluxo de vídeo recebido com sucesso.');
+      const video = document.getElementById('stream-video');
+      video.srcObject = stream;
+      video.play().catch(e => console.warn('[CastLab Viewer] Autoplay bloqueado pelo navegador.', e));
+
+      document.getElementById('viewer-overlay').style.display = 'none';
+      setViewerStatus('live', '✓ Conectado');
+      showToast('🎬 Conectado! Double-click para tela cheia');
+      startViewerHud(call);
+    });
+
+    const onCallEnded = () => {
+      showToast('Transmissão encerrada.');
+      disconnectViewer();
+    };
+
+    call.on('close', onCallEnded);
+    call.on('error', onCallEnded);
+  });
+
+  viewerPeerInst.on('error', err => {
+    console.error('[CastLab Viewer] Erro no Peer:', err);
+    clearTimeout(connectionTimeout);
+    if (err.type === 'peer-unavailable') {
+      handleConnectionFailure(code, 'Host indisponível');
+    } else {
+      handleConnectionFailure(code, err.message || 'Erro desconhecido');
+    }
+  });
+}
+
+function handleConnectionFailure(code, reason) {
+  if (retryCount < MAX_RETRIES - 1) {
+    retryCount++;
+    const delay = 2000;
+    console.log(`[CastLab Viewer] Reconectando em ${delay}ms (${retryCount}/${MAX_RETRIES}). Razão: ${reason}`);
+    document.getElementById('viewer-overlay-text').textContent = 'RECONECTANDO...';
+    showConnectingSub(`Tentativa ${retryCount + 1}/${MAX_RETRIES}...`);
+    
+    clearTimeout(retryTimeout);
+    retryTimeout = setTimeout(() => connectToHost(code), delay);
+  } else {
+    console.error('[CastLab Viewer] Todas as tentativas falharam.');
+    setViewerStatus('error', 'Erro de conexão');
+    document.getElementById('viewer-overlay-text').textContent = 'SALA NÃO ENCONTRADA';
+    showConnectingSub('Verifique se o host está online e se o código está correto.');
+    hideConnectingSpinner();
+  }
+}
+
 function hideConnectingSpinner() {
   const spinner = document.querySelector('#viewer-overlay .connecting-ring');
   if (spinner) spinner.style.display = 'none';
@@ -1769,17 +1559,23 @@ function showConnectingSub(text) {
 }
 
 function disconnectViewer() {
-  if (viewerPeerInst) { try { viewerPeerInst.destroy(); } catch(e) {} viewerPeerInst = null; }
+  clearTimeout(retryTimeout);
+  if (viewerPeerInst) {
+    try { viewerPeerInst.destroy(); } catch(e) {}
+    viewerPeerInst = null;
+  }
   clearInterval(viewerHudTimer);
-  document.getElementById('stream-video').srcObject = null;
+
+  const video = document.getElementById('stream-video');
+  if (video) video.srcObject = null;
+
   document.getElementById('viewer-fullscreen-wrap').classList.remove('active');
   document.getElementById('viewer-fullscreen-wrap').classList.remove('show-cursor');
   document.getElementById('viewer-status').style.display = 'none';
   document.getElementById('viewer-hint').style.display = '';
-  // Reset spinner
+
   const spinner = document.querySelector('#viewer-overlay .connecting-ring');
   if (spinner) spinner.style.display = '';
-  console.log('[CastLab] Viewer disconnected.');
 }
 
 // ─── VIEWER FULLSCREEN ───────────────────────────────────
@@ -1787,7 +1583,6 @@ function toggleViewerFullscreen() {
   const wrap = document.getElementById('viewer-fullscreen-wrap');
   if (!document.fullscreenElement) {
     wrap.requestFullscreen().catch(() => {
-      // Fallback: try the video element
       const vid = document.getElementById('stream-video');
       vid.requestFullscreen?.() || vid.webkitRequestFullscreen?.();
     });
@@ -1796,10 +1591,8 @@ function toggleViewerFullscreen() {
   }
 }
 
-// Double-click on viewer video → toggle fullscreen
 document.getElementById('stream-video').addEventListener('dblclick', toggleViewerFullscreen);
 
-// Mouse move → show HUD, then auto-hide after 3s
 let hudHideTimeout = null;
 document.getElementById('viewer-fullscreen-wrap').addEventListener('mousemove', () => {
   const wrap = document.getElementById('viewer-fullscreen-wrap');
@@ -1897,6 +1690,9 @@ function setHostStatus(state, text) {
   document.getElementById('host-status-text').textContent = text;
 }
 
+// ══════════════════════════════════════════════════════════
+//  STATUS HELPERS (VIEWER)
+// ══════════════════════════════════════════════════════════
 function setViewerStatus(state, text) {
   const dot = document.getElementById('viewer-dot');
   dot.className = 'dot dot-' + state;
@@ -1911,7 +1707,6 @@ function updateViewers() {
 }
 
 function formatCodeDisplay(code) {
-  // Show code in uppercase with visual spacing
   const upper = code.toUpperCase();
   if (upper.length > 8) {
     return upper.slice(0, 3) + ' · ' + upper.slice(3, 11) + ' · ' + upper.slice(11);
@@ -1946,7 +1741,8 @@ function startStatsPolling() {
   clearInterval(statsInterval);
   statsInterval = setInterval(async () => {
     if (!isHosting || activeConns.length === 0) return;
-    const call = activeConns[0];
+    const vc = activeConns[0];
+    const call = vc?.call;
     if (!call?.peerConnection) return;
 
     try {
@@ -1990,7 +1786,7 @@ function startStatsPolling() {
 }
 
 // ══════════════════════════════════════════════════════════
-//  GENERATE PEER ID (short readable + unique)
+//  GENERATE PEER ID
 // ══════════════════════════════════════════════════════════
 function genCode() {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
