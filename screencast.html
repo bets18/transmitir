@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScreenCast Local</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #00ff88;
+    --accent2: #ff3366;
+    --text: #e8e8f0;
+    --muted: #555570;
+    --glow: 0 0 20px rgba(0,255,136,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(ellipse 40% 40% at 20% 20%, rgba(0,255,136,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 80% 80%, rgba(255,51,102,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 520px;
+    position: relative;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 28px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .code-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 20px;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .code-box:hover { border-color: var(--accent); }
+
+  .code-box .copy-hint {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { 
+    box-shadow: var(--glow);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-danger {
+    background: rgba(255,51,102,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,51,102,0.3);
+  }
+  .btn-danger:hover {
+    background: rgba(255,51,102,0.25);
+  }
+
+  .btn-secondary {
+    background: var(--border);
+    color: var(--text);
+    border: 1px solid #2a2a3a;
+  }
+  .btn-secondary:hover { background: #1e1e2e; }
+
+  .input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    letter-spacing: 0.1em;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot.off { background: var(--muted); }
+  .dot.connecting { background: #ffaa00; animation: pulse 1s infinite; }
+  .dot.live { background: var(--accent); animation: pulse 1.5s infinite; }
+  .dot.error { background: var(--accent2); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  video {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    display: none;
+    object-fit: contain;
+  }
+  video.visible { display: block; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .badge {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    text-transform: uppercase;
+  }
+
+  .badge-live {
+    background: rgba(0,255,136,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,255,136,0.3);
+  }
+
+  .badge-idle {
+    background: rgba(85,85,112,0.2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .footer {
+    margin-top: 24px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .viewers-count {
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+
+  .alert-warn {
+    background: rgba(255,170,0,0.08);
+    border: 1px solid rgba(255,170,0,0.2);
+    color: #ffaa44;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="logo">ScreenCast Local</div>
+<h1>Espelhe sua <span>tela</span><br>sem cabo</h1>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('host')">🖥️ Transmitir</button>
+    <button class="tab" onclick="switchTab('viewer')">📺 Assistir</button>
+  </div>
+
+  <!-- HOST PANEL -->
+  <div class="panel active" id="panel-host">
+    <div class="label">Código da sala</div>
+    <div class="code-box" id="room-code" onclick="copyCode()" title="Clique para copiar">
+      <span id="code-text">—</span>
+      <span class="copy-hint">copiar</span>
+    </div>
+
+    <div class="status" id="host-status">
+      <div class="dot off" id="host-dot"></div>
+      <span id="host-status-text">Aguardando iniciar...</span>
+    </div>
+
+    <video id="preview-video" class="visible" muted playsinline autoplay></video>
+
+    <div id="btn-start-wrap">
+      <button class="btn btn-primary" id="btn-start" onclick="startHost()">
+        ▶ Iniciar transmissão
+      </button>
+    </div>
+    <div id="btn-stop-wrap" class="hidden">
+      <button class="btn btn-danger" onclick="stopHost()">
+        ⏹ Parar transmissão
+      </button>
+    </div>
+
+    <div class="divider"></div>
+    <div class="info-row">
+      <span id="viewers-label" class="viewers-count">0 espectadores</span>
+      <span class="badge badge-idle" id="live-badge">OFFLINE</span>
+    </div>
+  </div>
+
+  <!-- VIEWER PANEL -->
+  <div class="panel" id="panel-viewer">
+    <div class="label">Entrar na sala</div>
+    <div class="input-group">
+      <input type="text" id="join-code" placeholder="Ex: 7F3K" maxlength="8" oninput="this.value=this.value.toUpperCase()">
+      <button class="btn btn-primary" style="width:auto;padding:13px 20px;" onclick="joinRoom()">Entrar</button>
+    </div>
+
+    <div class="alert alert-warn" id="viewer-hint">
+      💡 Abra esta página no dispositivo conectado ao projetor e cole o código da sala.
+    </div>
+
+    <div class="status hidden" id="viewer-status">
+      <div class="dot connecting" id="viewer-dot"></div>
+      <span id="viewer-status-text">Conectando...</span>
+    </div>
+
+    <video id="stream-video" playsinline autoplay></video>
+
+    <div id="btn-fs-wrap" class="hidden">
+      <button class="btn btn-secondary" onclick="goFullscreen()">⛶ Tela cheia</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Funciona na mesma rede (cabo ou Wi-Fi) · Sem servidor · Peer-to-peer
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let peer = null;
+let localStream = null;
+let connections = [];
+let viewerCount = 0;
+let isHosting = false;
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (i === 0 && tab==='host') || (i===1 && tab==='viewer'));
+  });
+  document.querySelectorAll('.panel').forEach((p,i) => {
+    p.classList.toggle('active', (i===0 && tab==='host') || (i===1 && tab==='viewer'));
+  });
+}
+
+// ── Generate room code ────────────────────────────────────────────────────
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length: 4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+
+// ── Copy code ────────────────────────────────────────────────────────────
+function copyCode() {
+  const code = document.getElementById('code-text').textContent;
+  if (code === '—') return;
+  navigator.clipboard.writeText(code).catch(()=>{});
+  const el = document.getElementById('room-code');
+  el.style.borderColor = 'var(--accent)';
+  el.style.boxShadow = 'var(--glow)';
+  setTimeout(() => { el.style.borderColor=''; el.style.boxShadow=''; }, 1000);
+}
+
+// ── Host ──────────────────────────────────────────────────────────────────
+async function startHost() {
+  setHostStatus('connecting', 'Capturando tela...');
+  
+  try {
+    localStream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: true
+    });
+  } catch(e) {
+    setHostStatus('error', 'Permissão negada ou cancelado.');
+    return;
+  }
+
+  // Preview
+  const preview = document.getElementById('preview-video');
+  preview.srcObject = localStream;
+
+  setHostStatus('connecting', 'Conectando ao serviço...');
+  const code = genCode();
+  document.getElementById('code-text').textContent = code;
+
+  peer = new Peer('sc-host-' + code, {
+    host: '0.peerjs.com',
+    port: 443,
+    secure: true,
+    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+  });
+
+  peer.on('open', () => {
+    isHosting = true;
+    setHostStatus('live', 'AO VIVO — compartilhe o código!');
+    document.getElementById('btn-start-wrap').classList.add('hidden');
+    document.getElementById('btn-stop-wrap').classList.remove('hidden');
+    document.getElementById('live-badge').className = 'badge badge-live';
+    document.getElementById('live-badge').textContent = 'AO VIVO';
+  });
+
+  peer.on('call', call => {
+    call.answer(localStream);
+    viewerCount++;
+    updateViewers();
+    call.on('close', () => { viewerCount = Math.max(0, viewerCount-1); updateViewers(); });
+    call.on('error', () => { viewerCount = Math.max(0, viewerCount-1); updateViewers(); });
+    connections.push(call);
+  });
+
+  peer.on('error', err => {
+    setHostStatus('error', 'Erro: ' + (err.type || err.message));
+  });
+
+  // Handle screen share stop (user clicks browser's "Stop sharing")
+  localStream.getVideoTracks()[0].addEventListener('ended', () => stopHost());
+}
+
+function stopHost() {
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  if (peer) { peer.destroy(); peer = null; }
+  isHosting = false;
+  connections = [];
+  viewerCount = 0;
+  document.getElementById('code-text').textContent = '—';
+  document.getElementById('preview-video').srcObject = null;
+  document.getElementById('btn-start-wrap').classList.remove('hidden');
+  document.getElementById('btn-stop-wrap').classList.add('hidden');
+  document.getElementById('live-badge').className = 'badge badge-idle';
+  document.getElementById('live-badge').textContent = 'OFFLINE';
+  setHostStatus('off', 'Transmissão encerrada.');
+  updateViewers();
+}
+
+function setHostStatus(state, text) {
+  const dot = document.getElementById('host-dot');
+  dot.className = 'dot ' + state;
+  document.getElementById('host-status-text').textContent = text;
+}
+
+function updateViewers() {
+  document.getElementById('viewers-label').textContent =
+    viewerCount === 0 ? '0 espectadores' :
+    viewerCount === 1 ? '1 espectador' :
+    viewerCount + ' espectadores';
+}
+
+// ── Viewer ────────────────────────────────────────────────────────────────
+function joinRoom() {
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if (code.length < 2) { alert('Digite o código da sala!'); return; }
+
+  document.getElementById('viewer-hint').classList.add('hidden');
+  document.getElementById('viewer-status').classList.remove('hidden');
+  setViewerStatus('connecting', 'Conectando...');
+
+  const viewerPeer = new Peer({
+    host: '0.peerjs.com',
+    port: 443,
+    secure: true,
+    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+  });
+
+  viewerPeer.on('open', id => {
+    setViewerStatus('connecting', 'Chamando host...');
+    const call = viewerPeer.call('sc-host-' + code, null);
+    if (!call) {
+      setViewerStatus('error', 'Sala não encontrada.');
+      return;
+    }
+
+    call.on('stream', stream => {
+      const video = document.getElementById('stream-video');
+      video.srcObject = stream;
+      video.classList.add('visible');
+      document.getElementById('btn-fs-wrap').classList.remove('hidden');
+      setViewerStatus('live', 'Recebendo stream ✓');
+    });
+
+    call.on('close', () => setViewerStatus('error', 'Host encerrou a transmissão.'));
+    call.on('error', e => setViewerStatus('error', 'Erro de conexão.'));
+  });
+
+  viewerPeer.on('error', err => {
+    setViewerStatus('error', 'Erro: ' + (err.type || 'conexão falhou'));
+  });
+}
+
+function setViewerStatus(state, text) {
+  const dot = document.getElementById('viewer-dot');
+  dot.className = 'dot ' + state;
+  document.getElementById('viewer-status-text').textContent = text;
+}
+
+function goFullscreen() {
+  const v = document.getElementById('stream-video');
+  if (v.requestFullscreen) v.requestFullscreen();
+  else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+}
+</script>
+</body>
+</html>
