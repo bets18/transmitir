@@ -1549,7 +1549,13 @@ function connectToHost(code) {
     clearTimeout(connectionTimeout);
     call.answer();
 
+    let streamReceived = false;
     call.on('stream', stream => {
+      if (streamReceived) {
+        console.log('[CastLab Viewer] Ignorando evento de stream duplicado.');
+        return;
+      }
+      streamReceived = true;
       console.log('[CastLab Viewer] Fluxo de vídeo recebido com sucesso.');
       const video = document.getElementById('stream-video');
       video.srcObject = stream;
