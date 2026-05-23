@@ -9,6 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
 :root {
   --bg: #06060e;
   --bg2: #0a0a16;
@@ -41,19 +42,23 @@
   --radius-sm: 8px;
   --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; min-height: 100vh; overflow-x: hidden; }
+
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
 }
+
 /* ─── PARTICLE CANVAS ───────────────────────── */
 #particles-canvas {
   position: fixed; inset: 0;
   z-index: 0;
   pointer-events: none;
 }
+
 /* ─── SCANLINE + NOISE OVERLAY ──────────────── */
 body::before {
   content: '';
@@ -65,6 +70,7 @@ body::before {
   pointer-events: none;
   z-index: 9998;
 }
+
 body::after {
   content: '';
   position: fixed; inset: 0;
@@ -73,6 +79,7 @@ body::after {
   pointer-events: none;
   z-index: 0;
 }
+
 /* ─── NAVBAR ─────────────────────────────────── */
 .navbar {
   display: flex; align-items: center; justify-content: space-between;
@@ -83,6 +90,7 @@ body::after {
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   position: sticky; top: 0; z-index: 100;
 }
+
 .logo {
   font-family: var(--font-display);
   font-size: 20px; font-weight: 900;
@@ -92,6 +100,7 @@ body::after {
   background-clip: text;
   position: relative;
 }
+
 .logo::after {
   content: '';
   position: absolute; bottom: -4px; left: 0; right: 0;
@@ -100,6 +109,7 @@ body::after {
   border-radius: 2px;
   opacity: 0.5;
 }
+
 .logo-sub {
   font-family: var(--font-mono);
   font-size: 9px; letter-spacing: 0.3em;
@@ -107,11 +117,13 @@ body::after {
   margin-left: 12px;
   opacity: 0.7;
 }
+
 .nav-right {
   display: flex; align-items: center; gap: 16px;
   font-family: var(--font-mono); font-size: 11px;
   color: var(--muted2);
 }
+
 .live-badge {
   display: flex; align-items: center; gap: 6px;
   padding: 5px 14px;
@@ -124,7 +136,9 @@ body::after {
   opacity: 0; transform: scale(0.8);
   transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
 .live-badge.visible { opacity: 1; transform: scale(1); }
+
 .live-badge::before {
   content: '';
   width: 7px; height: 7px;
@@ -133,10 +147,12 @@ body::after {
   animation: livePulse 1.2s ease-in-out infinite;
   box-shadow: 0 0 8px var(--red);
 }
+
 @keyframes livePulse {
   0%,100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.4; transform: scale(0.8); }
 }
+
 .nav-viewers {
   display: none; align-items: center; gap: 6px;
   padding: 4px 12px;
@@ -144,14 +160,18 @@ body::after {
   border-radius: 20px;
   border: 1px solid var(--border);
 }
+
 .nav-viewers.visible { display: flex; }
+
 .nav-viewers .eye { font-size: 12px; }
 .nav-viewers .count { color: var(--cyan); font-weight: 600; }
+
 .nav-uptime {
   color: var(--cyan);
   font-weight: 500;
   letter-spacing: 0.08em;
 }
+
 /* ─── APP GRID ───────────────────────────────── */
 .app {
   display: grid;
@@ -160,20 +180,24 @@ body::after {
   position: relative;
   z-index: 1;
 }
+
 /* ─── STAGE ──────────────────────────────────── */
 .stage {
   padding: 20px 24px;
   display: flex; flex-direction: column; gap: 16px;
   border-right: 1px solid var(--border);
 }
+
 .stage-header {
   display: flex; align-items: center; justify-content: space-between;
 }
+
 .stage-title {
   font-family: var(--font-display);
   font-size: 10px; letter-spacing: 0.3em;
   color: var(--muted2); text-transform: uppercase;
 }
+
 .timer {
   font-family: var(--font-mono);
   font-size: 13px; color: var(--cyan);
@@ -183,6 +207,7 @@ body::after {
   border-radius: 20px;
   border: 1px solid rgba(0,212,255,0.15);
 }
+
 /* ─── PREVIEW ────────────────────────────────── */
 .preview-wrap {
   position: relative;
@@ -194,20 +219,24 @@ body::after {
   flex: 1; min-height: 0;
   transition: border-color 0.5s, box-shadow 0.5s;
 }
+
 .preview-wrap.streaming {
   border-color: rgba(0,212,255,0.2);
   animation: borderBreath 4s ease-in-out infinite;
 }
+
 @keyframes borderBreath {
   0%,100% { box-shadow: 0 0 0 rgba(0,212,255,0); border-color: rgba(0,212,255,0.15); }
   50% { box-shadow: 0 0 30px rgba(0,212,255,0.12); border-color: rgba(0,212,255,0.35); }
 }
+
 .preview-wrap video {
   width: 100%; height: 100%;
   object-fit: contain;
   display: block;
   background: #000;
 }
+
 .preview-placeholder {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
@@ -215,6 +244,7 @@ body::after {
   gap: 16px;
   background: linear-gradient(180deg, rgba(6,6,14,0.9) 0%, rgba(10,10,22,0.95) 100%);
 }
+
 .preview-placeholder .icon-wrap {
   width: 80px; height: 80px;
   display: flex; align-items: center; justify-content: center;
@@ -224,25 +254,31 @@ body::after {
   font-size: 32px;
   animation: floatIcon 3s ease-in-out infinite;
 }
+
 @keyframes floatIcon {
   0%,100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
+
 .preview-placeholder p {
   font-family: var(--font-mono); font-size: 11px;
   letter-spacing: 0.15em; color: var(--muted2);
 }
+
 .preview-placeholder .sub {
   font-size: 10px; letter-spacing: 0.1em;
   color: var(--muted); margin-top: -10px;
 }
+
 /* Preview overlay chips */
 .preview-overlay {
   position: absolute; bottom: 12px; left: 12px;
   display: flex; gap: 8px;
   opacity: 0; transition: opacity 0.3s;
 }
+
 .preview-wrap:hover .preview-overlay { opacity: 1; }
+
 .stat-chip {
   background: rgba(0,0,0,0.75);
   border: 1px solid rgba(255,255,255,0.08);
@@ -252,16 +288,20 @@ body::after {
   color: var(--cyan);
   backdrop-filter: blur(8px);
 }
+
 /* ─── QUALITY SELECTOR ───────────────────────── */
 .quality-section {
   display: flex; flex-direction: column; gap: 10px;
 }
+
 .quality-section .section-label {
   margin-bottom: 0;
 }
+
 .quality-grid {
   display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
 }
+
 .q-btn {
   background: var(--surface2);
   border: 1px solid var(--border);
@@ -273,6 +313,7 @@ body::after {
   position: relative;
   overflow: hidden;
 }
+
 .q-btn::before {
   content: '';
   position: absolute; inset: 0;
@@ -280,29 +321,35 @@ body::after {
   opacity: 0;
   transition: opacity var(--transition);
 }
+
 .q-btn:hover { border-color: var(--border2); transform: translateY(-1px); }
 .q-btn:hover::before { opacity: 0.5; }
 .q-btn.active { border-color: var(--cyan); background: var(--cyan-dim); }
 .q-btn.active::before { opacity: 1; }
+
 .q-label {
   font-family: var(--font-display);
   font-size: 10px; font-weight: 700;
   color: var(--text2); letter-spacing: 0.08em;
   display: block; position: relative;
 }
+
 .q-fps {
   font-family: var(--font-mono);
   font-size: 8px; color: var(--muted2);
   margin-top: 4px; display: block;
   position: relative; line-height: 1.4;
 }
+
 .q-btn.active .q-label { color: var(--cyan); }
 .q-btn.active .q-fps { color: var(--cyan); opacity: 0.7; }
+
 /* ─── CONTROLS BAR ───────────────────────────── */
 .controls-bar {
   display: flex; align-items: center; gap: 10px;
   flex-wrap: wrap;
 }
+
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 12px 22px;
@@ -316,6 +363,7 @@ body::after {
   position: relative;
   overflow: hidden;
 }
+
 .btn::before {
   content: '';
   position: absolute; inset: 0;
@@ -323,7 +371,9 @@ body::after {
   opacity: 0;
   transition: opacity var(--transition);
 }
+
 .btn:hover::before { opacity: 1; }
+
 .btn-start {
   background: linear-gradient(135deg, var(--cyan), var(--cyan2));
   color: #000;
@@ -333,12 +383,14 @@ body::after {
 .btn-start:hover { box-shadow: var(--cyan-glow); transform: translateY(-2px); }
 .btn-start:active { transform: translateY(0); }
 .btn-start:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; }
+
 .btn-stop {
   background: var(--red-dim);
   color: var(--red);
   border-color: rgba(255,51,85,0.4);
 }
 .btn-stop:hover { background: rgba(255,51,85,0.2); box-shadow: 0 0 20px rgba(255,51,85,0.2); }
+
 .btn-ghost {
   background: var(--surface2);
   color: var(--muted2);
@@ -346,10 +398,12 @@ body::after {
 }
 .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
 .btn-ghost.active { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+
 /* ─── STATS GRID ─────────────────────────────── */
 .stats-grid {
   display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
 }
+
 .stat-card {
   background: var(--surface2);
   border: 1px solid var(--border);
@@ -358,20 +412,25 @@ body::after {
   backdrop-filter: blur(8px);
   transition: border-color var(--transition);
 }
+
 .stat-card:hover { border-color: var(--border2); }
+
 .stat-card-label {
   font-family: var(--font-mono); font-size: 9px;
   letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase;
   margin-bottom: 6px;
 }
+
 .stat-card-value {
   font-family: var(--font-display); font-size: 18px; font-weight: 700;
   color: var(--cyan);
 }
+
 .stat-card-unit {
   font-size: 10px; color: var(--muted2); margin-left: 2px;
   font-family: var(--font-mono); font-weight: 400;
 }
+
 /* ─── RIGHT PANEL ────────────────────────────── */
 .panel {
   display: flex; flex-direction: column;
@@ -379,10 +438,12 @@ body::after {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
+
 .panel-section {
   padding: 20px;
   border-bottom: 1px solid var(--border);
 }
+
 .section-label {
   font-family: var(--font-display);
   font-size: 9px; letter-spacing: 0.3em;
@@ -390,17 +451,20 @@ body::after {
   margin-bottom: 14px;
   display: flex; align-items: center; gap: 8px;
 }
+
 .section-label .dot-indicator {
   width: 5px; height: 5px;
   border-radius: 50%;
   background: var(--purple);
 }
+
 /* ─── TABS ───────────────────────────────────── */
 .tabs {
   display: flex;
   border-bottom: 1px solid var(--border);
   background: rgba(6,6,14,0.5);
 }
+
 .tab {
   flex: 1; padding: 14px;
   background: transparent;
@@ -411,14 +475,17 @@ body::after {
   border-bottom: 2px solid transparent;
   letter-spacing: 0.03em;
 }
+
 .tab:hover { color: var(--text2); background: rgba(255,255,255,0.02); }
 .tab.active {
   color: var(--cyan);
   border-bottom-color: var(--cyan);
   background: rgba(0,212,255,0.03);
 }
+
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
+
 /* ─── ROOM CODE ──────────────────────────────── */
 .room-code-display {
   background: var(--bg2);
@@ -432,6 +499,7 @@ body::after {
   position: relative;
   overflow: hidden;
 }
+
 .room-code-display::before {
   content: '';
   position: absolute; inset: 0;
@@ -439,8 +507,10 @@ body::after {
   opacity: 0;
   transition: opacity var(--transition);
 }
+
 .room-code-display:hover { border-color: var(--cyan); }
 .room-code-display:hover::before { opacity: 1; }
+
 .room-code-value {
   font-family: var(--font-display);
   font-size: 28px; font-weight: 900;
@@ -452,22 +522,26 @@ body::after {
   display: flex; align-items: center; justify-content: center;
   position: relative;
 }
+
 .room-code-hint {
   font-family: var(--font-mono);
   font-size: 10px; color: var(--muted);
   margin-top: 8px; letter-spacing: 0.08em;
   position: relative;
 }
+
 /* ─── QR ─────────────────────────────────────── */
 #qr-container {
   display: flex; justify-content: center;
   padding: 12px 0;
 }
+
 #qr-container canvas, #qr-container img {
   border-radius: 8px;
   border: 4px solid white;
   box-shadow: 0 4px 24px rgba(0,0,0,0.4);
 }
+
 .qr-placeholder {
   width: 148px; height: 148px;
   background: var(--bg2);
@@ -477,11 +551,13 @@ body::after {
   flex-direction: column; gap: 8px;
   color: var(--muted); font-size: 20px;
 }
+
 .qr-placeholder span {
   font-family: var(--font-mono);
   font-size: 9px; letter-spacing: 0.1em;
   color: var(--muted);
 }
+
 /* ─── STATUS ROW ─────────────────────────────── */
 .status-row {
   display: flex; align-items: center; gap: 10px;
@@ -493,11 +569,13 @@ body::after {
   color: var(--muted2);
   margin-bottom: 12px;
 }
+
 .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; transition: all 0.3s; }
 .dot-off { background: var(--muted); }
 .dot-connecting { background: var(--amber); animation: livePulse 0.7s infinite; box-shadow: 0 0 8px var(--amber); }
 .dot-live { background: var(--green); animation: livePulse 1.8s infinite; box-shadow: 0 0 8px var(--green); }
 .dot-error { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
 /* ─── VIEWERS ROW ────────────────────────────── */
 .viewers-row {
   display: flex; align-items: center; gap: 8px;
@@ -508,9 +586,12 @@ body::after {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
 }
+
 .viewers-row .count { color: var(--cyan); font-weight: 600; margin-left: auto; }
+
 /* ─── INPUT ──────────────────────────────────── */
 .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+
 input[type=text] {
   flex: 1;
   background: var(--bg2);
@@ -529,6 +610,7 @@ input[type=text]:focus {
 input[type=text]::placeholder {
   color: var(--muted); font-size: 12px; letter-spacing: 0.12em;
 }
+
 .btn-sm {
   padding: 13px 20px;
   border-radius: var(--radius-sm);
@@ -543,6 +625,7 @@ input[type=text]::placeholder {
   box-shadow: 0 0 16px rgba(0,212,255,0.2);
   transform: translateY(-1px);
 }
+
 /* ─── HINT BOX ───────────────────────────────── */
 .hint-box {
   background: linear-gradient(135deg, rgba(0,212,255,0.04), rgba(139,92,246,0.04));
@@ -552,6 +635,7 @@ input[type=text]::placeholder {
   font-size: 12px; line-height: 1.8;
   color: var(--muted2);
 }
+
 .hint-box strong { color: var(--cyan); font-weight: 600; }
 .hint-box .step {
   display: flex; align-items: flex-start; gap: 8px;
@@ -566,6 +650,7 @@ input[type=text]::placeholder {
   font-family: var(--font-mono); font-size: 9px; font-weight: 700;
   color: var(--cyan);
 }
+
 /* ═══ VIEWER FULLSCREEN ═══════════════════════ */
 #viewer-fullscreen-wrap {
   position: fixed; inset: 0;
@@ -575,13 +660,16 @@ input[type=text]::placeholder {
   flex-direction: column;
   cursor: none;
 }
+
 #viewer-fullscreen-wrap.active { display: flex; }
 #viewer-fullscreen-wrap.show-cursor { cursor: default; }
+
 #viewer-fullscreen-wrap video {
   flex: 1; width: 100%; object-fit: contain;
   display: block;
   background: #000;
 }
+
 /* Viewer HUD */
 .viewer-hud {
   position: absolute; top: 0; left: 0; right: 0;
@@ -592,19 +680,23 @@ input[type=text]::placeholder {
   transition: opacity 0.4s;
   pointer-events: none;
 }
+
 #viewer-fullscreen-wrap.show-cursor .viewer-hud {
   opacity: 1;
   pointer-events: auto;
 }
+
 .hud-left {
   display: flex; align-items: center; gap: 12px;
 }
+
 .hud-logo {
   font-family: var(--font-display);
   font-size: 14px; font-weight: 900;
   letter-spacing: 0.15em;
   color: var(--cyan);
 }
+
 .hud-live {
   display: flex; align-items: center; gap: 6px;
   padding: 4px 10px;
@@ -615,6 +707,7 @@ input[type=text]::placeholder {
   font-size: 9px; letter-spacing: 0.15em;
   color: var(--red); font-weight: 700;
 }
+
 .hud-live::before {
   content: '';
   width: 6px; height: 6px;
@@ -622,9 +715,11 @@ input[type=text]::placeholder {
   border-radius: 50%;
   animation: livePulse 1s infinite;
 }
+
 .hud-right {
   display: flex; align-items: center; gap: 8px;
 }
+
 .hud-btn {
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.12);
@@ -641,12 +736,15 @@ input[type=text]::placeholder {
   border-color: var(--cyan);
   color: var(--cyan);
 }
+
 .hud-stats {
   display: flex; gap: 16px;
   font-family: var(--font-mono); font-size: 10px;
   color: rgba(255,255,255,0.5);
 }
+
 .hud-stats span { color: var(--cyan); font-weight: 600; }
+
 /* Viewer bottom bar */
 .viewer-bottom-hud {
   position: absolute; bottom: 0; left: 0; right: 0;
@@ -658,10 +756,12 @@ input[type=text]::placeholder {
   pointer-events: none;
   gap: 24px;
 }
+
 #viewer-fullscreen-wrap.show-cursor .viewer-bottom-hud {
   opacity: 1;
   pointer-events: auto;
 }
+
 /* Connecting overlay */
 .viewer-status-overlay {
   position: absolute; inset: 0;
@@ -669,6 +769,7 @@ input[type=text]::placeholder {
   background: rgba(6,6,14,0.95);
   flex-direction: column; gap: 20px;
 }
+
 .connecting-ring {
   width: 56px; height: 56px;
   border: 3px solid var(--border2);
@@ -677,16 +778,20 @@ input[type=text]::placeholder {
   animation: spin 0.8s linear infinite;
   box-shadow: 0 0 20px rgba(0,212,255,0.2);
 }
+
 @keyframes spin { to { transform: rotate(360deg); } }
+
 .connecting-text {
   font-family: var(--font-mono); font-size: 13px;
   color: var(--muted2); letter-spacing: 0.12em;
 }
+
 .connecting-sub {
   font-family: var(--font-mono); font-size: 10px;
   color: var(--muted); letter-spacing: 0.08em;
   margin-top: -12px;
 }
+
 /* ─── TOAST ──────────────────────────────────── */
 .toast {
   position: fixed; bottom: 28px; left: 50%;
@@ -704,6 +809,7 @@ input[type=text]::placeholder {
   box-shadow: 0 8px 32px rgba(0,212,255,0.2);
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
+
 /* ─── RESPONSIVE ─────────────────────────────── */
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
@@ -712,14 +818,17 @@ input[type=text]::placeholder {
   .quality-grid { grid-template-columns: repeat(2,1fr); }
   .stats-grid { grid-template-columns: repeat(2,1fr); }
 }
+
 @media (max-width: 480px) {
   .navbar { padding: 12px 16px; }
   .stage { padding: 16px; }
   .logo { font-size: 16px; }
   .logo-sub { display: none; }
 }
+
 /* ─── SELECTION ──────────────────────────────── */
 ::selection { background: rgba(0,212,255,0.3); color: #fff; }
+
 /* ─── SCROLLBAR ──────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
@@ -728,8 +837,10 @@ input[type=text]::placeholder {
 </style>
 </head>
 <body>
+
 <!-- PARTICLES -->
 <canvas id="particles-canvas"></canvas>
+
 <!-- NAVBAR -->
 <nav class="navbar">
   <div style="display:flex;align-items:center">
@@ -745,14 +856,17 @@ input[type=text]::placeholder {
     <span class="nav-uptime" id="nav-uptime"></span>
   </div>
 </nav>
+
 <!-- APP -->
 <div class="app">
+
   <!-- STAGE -->
   <div class="stage">
     <div class="stage-header">
       <div class="stage-title">◈ Preview de transmissão</div>
       <div class="timer" id="uptime-display" style="display:none">00:00:00</div>
     </div>
+
     <div class="preview-wrap" id="preview-wrap">
       <video id="preview-video" muted playsinline autoplay></video>
       <div class="preview-placeholder" id="preview-placeholder">
@@ -766,6 +880,7 @@ input[type=text]::placeholder {
         <div class="stat-chip" id="chip-bitrate">— Mbps</div>
       </div>
     </div>
+
     <!-- QUALITY -->
     <div class="quality-section">
       <div class="section-label">
@@ -790,6 +905,7 @@ input[type=text]::placeholder {
         </div>
       </div>
     </div>
+
     <!-- CONTROLS -->
     <div class="controls-bar">
       <button class="btn btn-start" id="btn-start" onclick="startHost()">
@@ -805,6 +921,7 @@ input[type=text]::placeholder {
         🔗&nbsp; Copiar link
       </button>
     </div>
+
     <!-- LIVE STATS -->
     <div class="stats-grid" id="stats-section" style="display:none">
       <div class="stat-card">
@@ -825,12 +942,14 @@ input[type=text]::placeholder {
       </div>
     </div>
   </div>
+
   <!-- RIGHT PANEL -->
   <div class="panel">
     <div class="tabs">
       <button class="tab active" onclick="switchTab('host',this)">📡 Transmitir</button>
       <button class="tab" onclick="switchTab('viewer',this)">📺 Assistir</button>
     </div>
+
     <!-- HOST TAB -->
     <div class="tab-panel active" id="tab-host">
       <div class="panel-section">
@@ -844,6 +963,7 @@ input[type=text]::placeholder {
           <span id="host-status-text">Aguardando iniciar...</span>
         </div>
       </div>
+
       <div class="panel-section">
         <div class="section-label"><span class="dot-indicator"></span> QR Code — aponte a câmera</div>
         <div id="qr-container">
@@ -857,6 +977,7 @@ input[type=text]::placeholder {
           <span class="count" id="viewer-count">0 espectadores</span>
         </div>
       </div>
+
       <div class="panel-section">
         <div class="hint-box">
           <strong>Como conectar:</strong><br><br>
@@ -868,6 +989,7 @@ input[type=text]::placeholder {
         </div>
       </div>
     </div>
+
     <!-- VIEWER TAB -->
     <div class="tab-panel" id="tab-viewer">
       <div class="panel-section">
@@ -890,14 +1012,17 @@ input[type=text]::placeholder {
     </div>
   </div>
 </div>
+
 <!-- ═══ FULLSCREEN VIEWER ═══════════════════ -->
 <div id="viewer-fullscreen-wrap">
   <video id="stream-video" playsinline autoplay></video>
+
   <div class="viewer-status-overlay" id="viewer-overlay">
     <div class="connecting-ring"></div>
     <div class="connecting-text" id="viewer-overlay-text">CONECTANDO...</div>
     <div class="connecting-sub">Estabelecendo conexão P2P</div>
   </div>
+
   <!-- TOP HUD -->
   <div class="viewer-hud">
     <div class="hud-left">
@@ -913,6 +1038,7 @@ input[type=text]::placeholder {
       <button class="hud-btn" onclick="disconnectViewer()">✕ Sair</button>
     </div>
   </div>
+
   <!-- BOTTOM HUD -->
   <div class="viewer-bottom-hud">
     <div class="hud-stats" style="font-size:11px">
@@ -920,12 +1046,81 @@ input[type=text]::placeholder {
     </div>
   </div>
 </div>
+
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
+
 <script>
 // ══════════════════════════════════════════════════════════
 //  CASTLAB 2.0 — PROFESSIONAL SCREEN BROADCAST ENGINE
+//  WITH FULL DEBUG LOGGING
 // ══════════════════════════════════════════════════════════
+
+// ─── DEBUG LOG SYSTEM ────────────────────────────────────
+const _logStart = Date.now();
+function dbg(tag, msg, data) {
+  const elapsed = ((Date.now() - _logStart) / 1000).toFixed(2);
+  const prefix = `[CastLab +${elapsed}s] [${tag}]`;
+  if (data !== undefined) {
+    console.log(`%c${prefix}%c ${msg}`, 'color:#00d4ff;font-weight:bold', 'color:#e8ecf4', data);
+  } else {
+    console.log(`%c${prefix}%c ${msg}`, 'color:#00d4ff;font-weight:bold', 'color:#e8ecf4');
+  }
+  // Also add to on-screen debug panel
+  addDebugLine(`[${elapsed}s] [${tag}] ${msg}` + (data !== undefined ? ' → ' + JSON.stringify(data) : ''));
+}
+
+function dbgError(tag, msg, data) {
+  const elapsed = ((Date.now() - _logStart) / 1000).toFixed(2);
+  const prefix = `[CastLab +${elapsed}s] [${tag}]`;
+  console.error(`${prefix} ${msg}`, data || '');
+  addDebugLine(`❌ [${elapsed}s] [${tag}] ${msg}` + (data !== undefined ? ' → ' + JSON.stringify(data) : ''));
+}
+
+function dbgWarn(tag, msg, data) {
+  const elapsed = ((Date.now() - _logStart) / 1000).toFixed(2);
+  const prefix = `[CastLab +${elapsed}s] [${tag}]`;
+  console.warn(`${prefix} ${msg}`, data || '');
+  addDebugLine(`⚠️ [${elapsed}s] [${tag}] ${msg}` + (data !== undefined ? ' → ' + JSON.stringify(data) : ''));
+}
+
+// On-screen debug panel
+function createDebugPanel() {
+  const panel = document.createElement('div');
+  panel.id = 'debug-panel';
+  panel.style.cssText = `
+    position:fixed; bottom:0; left:0; right:0; max-height:200px; overflow-y:auto;
+    background:rgba(0,0,0,0.92); color:#0f0; font-family:'JetBrains Mono',monospace;
+    font-size:10px; padding:8px 12px; z-index:99999; border-top:2px solid #00d4ff;
+    line-height:1.5; display:block;
+  `;
+  panel.innerHTML = '<div style="color:#00d4ff;font-weight:bold;margin-bottom:4px">═══ CASTLAB DEBUG CONSOLE ═══ (pressione F2 para esconder)</div>';
+  document.body.appendChild(panel);
+  return panel;
+}
+
+let debugPanel = null;
+function addDebugLine(text) {
+  if (!debugPanel) {
+    if (document.body) debugPanel = createDebugPanel();
+    else return;
+  }
+  const line = document.createElement('div');
+  line.textContent = text;
+  if (text.includes('❌')) line.style.color = '#ff3355';
+  else if (text.includes('⚠️')) line.style.color = '#ffaa00';
+  else if (text.includes('✅')) line.style.color = '#00ff88';
+  debugPanel.appendChild(line);
+  debugPanel.scrollTop = debugPanel.scrollHeight;
+}
+
+// Toggle debug panel with F2
+document.addEventListener('keydown', e => {
+  if (e.key === 'F2' && debugPanel) {
+    debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
+  }
+});
+
 // ─── CONFIG ──────────────────────────────────────────────
 const QUALITY = {
   ultra:  { width:1920, height:1080, frameRate:60, bitrate:50_000_000 },
@@ -933,6 +1128,7 @@ const QUALITY = {
   medium: { width:1920, height:1080, frameRate:30, bitrate:10_000_000 },
   eco:    { width:1280, height:720,  frameRate:30, bitrate: 4_000_000 },
 };
+
 const ICE_SERVERS = [
   { urls: [
     'stun:stun.l.google.com:19302',
@@ -946,8 +1142,10 @@ const ICE_SERVERS = [
   { urls: 'turn:openrelay.metered.ca:443',  username:'openrelayproject', credential:'openrelayproject' },
   { urls: 'turns:openrelay.metered.ca:443', username:'openrelayproject', credential:'openrelayproject' },
 ];
+
+// DEBUG LEVEL 3 = MAXIMUM PEERJS LOGGING
 const PEER_OPTIONS = {
-  debug: 1,
+  debug: 3,
   config: {
     iceServers: ICE_SERVERS,
     iceTransportPolicy: 'all',
@@ -956,6 +1154,16 @@ const PEER_OPTIONS = {
     sdpSemantics: 'unified-plan'
   }
 };
+
+dbg('INIT', 'CastLab 2.0 carregando...');
+dbg('INIT', 'Protocolo: ' + location.protocol);
+dbg('INIT', 'URL: ' + location.href);
+dbg('INIT', 'ICE Servers configurados:', ICE_SERVERS.length + ' servers');
+
+if (location.protocol === 'file:') {
+  dbgWarn('INIT', '⚠️ Abrindo via file:// — WebRTC pode falhar entre dispositivos! Use um servidor HTTP.');
+}
+
 // ─── STATE ───────────────────────────────────────────────
 let hostPeer       = null;
 let localStream    = null;
@@ -972,16 +1180,19 @@ let prevBytes      = 0;
 let prevTs         = 0;
 let viewerPeerInst = null;
 let viewerHudTimer = null;
+
 // ─── PARTICLES ───────────────────────────────────────────
 (function initParticles() {
   const canvas = document.getElementById('particles-canvas');
   const ctx = canvas.getContext('2d');
   let particles = [];
   const PARTICLE_COUNT = 50;
+
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
   }
+
   function createParticle() {
     return {
       x: Math.random() * canvas.width,
@@ -993,10 +1204,12 @@ let viewerHudTimer = null;
       color: Math.random() > 0.5 ? '0,212,255' : '139,92,246'
     };
   }
+
   function init() {
     resize();
     particles = Array.from({length: PARTICLE_COUNT}, createParticle);
   }
+
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     particles.forEach(p => {
@@ -1009,6 +1222,7 @@ let viewerHudTimer = null;
       ctx.fillStyle = `rgba(${p.color},${p.alpha})`;
       ctx.fill();
     });
+
     // Draw lines between close particles
     for (let i = 0; i < particles.length; i++) {
       for (let j = i + 1; j < particles.length; j++) {
@@ -1027,10 +1241,12 @@ let viewerHudTimer = null;
     }
     requestAnimationFrame(draw);
   }
+
   window.addEventListener('resize', resize);
   init();
   draw();
 })();
+
 // ─── URL PARAM AUTO-JOIN ─────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(location.search);
@@ -1041,6 +1257,7 @@ window.addEventListener('DOMContentLoaded', () => {
     setTimeout(joinRoom, 800);
   }
 });
+
 // ─── TAB SWITCH ──────────────────────────────────────────
 function switchTab(tab, el) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -1048,6 +1265,7 @@ function switchTab(tab, el) {
   el.classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
 }
+
 // ─── QUALITY SELECT ──────────────────────────────────────
 function selectQuality(q, el) {
   selectedQ = q;
@@ -1055,9 +1273,11 @@ function selectQuality(q, el) {
   el.classList.add('active');
   if (isHosting) applyBitrateToAll();
 }
+
 function applyBitrateToAll() {
   activeConns.forEach(call => applyBitrateToCall(call));
 }
+
 function applyBitrateToCall(call) {
   const q = QUALITY[selectedQ];
   try {
@@ -1076,14 +1296,19 @@ function applyBitrateToCall(call) {
     });
   } catch(e) { console.warn('[CastLab] applyBitrate error:', e); }
 }
+
 // ══════════════════════════════════════════════════════════
 //  HOST — START
 // ══════════════════════════════════════════════════════════
 async function startHost() {
+  dbg('HOST', '▶ startHost() chamado. Qualidade: ' + selectedQ);
   const q = QUALITY[selectedQ];
+  dbg('HOST', 'Configuração:', q);
   setHostStatus('connecting', 'Capturando tela...');
   document.getElementById('btn-start').disabled = true;
+
   try {
+    dbg('HOST', 'Chamando getDisplayMedia...');
     localStream = await navigator.mediaDevices.getDisplayMedia({
       video: {
         width: { ideal: q.width, max: 1920 },
@@ -1104,42 +1329,62 @@ async function startHost() {
       selfBrowserSurface: 'exclude',
       systemAudio: 'include'
     });
+    dbg('HOST', '✅ getDisplayMedia OK. Tracks:', localStream.getTracks().map(t => t.kind + ':' + t.label + ':' + t.readyState));
   } catch(e) {
-    console.warn('[CastLab] Capture cancelled:', e);
+    dbgError('HOST', 'getDisplayMedia FALHOU:', e.message);
     setHostStatus('error', 'Captura cancelada ou negada.');
     document.getElementById('btn-start').disabled = false;
     return;
   }
-  // ─── Set content hints for optimal encoding ────────────
+
+  // Set content hints
   const videoTrack = localStream.getVideoTracks()[0];
   if (videoTrack) {
-    // 'motion' = prioritize framerate smoothness (like Twitch)
     try { videoTrack.contentHint = 'motion'; } catch(e) {}
     const settings = videoTrack.getSettings();
-    console.log('[CastLab] Capture:', settings.width + '×' + settings.height, '@', settings.frameRate + 'fps');
+    dbg('HOST', '✅ Capture settings:', settings.width + '×' + settings.height + ' @' + settings.frameRate + 'fps');
     document.getElementById('chip-res').textContent = `${settings.width||'?'}×${settings.height||'?'}`;
     document.getElementById('stat-res').textContent = `${settings.width||'?'}×${settings.height||'?'}`;
   }
+
   // Show preview
   const pv = document.getElementById('preview-video');
   pv.srcObject = localStream;
   document.getElementById('preview-placeholder').style.display = 'none';
   document.getElementById('preview-wrap').classList.add('streaming');
+
   setHostStatus('connecting', 'Conectando ao servidor de sinalização...');
+  dbg('HOST', 'Iniciando PeerJS...');
   initHostPeer();
-  // Handle user clicking "Stop sharing" natively
-  videoTrack.addEventListener('ended', stopHost);
+
+  videoTrack.addEventListener('ended', () => {
+    dbg('HOST', 'Track de vídeo encerrado pelo browser/usuário');
+    stopHost();
+  });
 }
+
 // ─── INIT HOST PEER ──────────────────────────────────────
 function initHostPeer() {
-  if (hostPeer) { try { hostPeer.destroy(); } catch(e) {} }
+  if (hostPeer) {
+    dbg('HOST', 'Destruindo peer anterior...');
+    try { hostPeer.destroy(); } catch(e) {}
+  }
+
   const code = genCode();
   currentRoomCode = code;
+  dbg('HOST', '🔑 Código gerado: "' + code + '"');
+  dbg('HOST', 'Criando new Peer("' + code + '", options)...');
+  dbg('HOST', 'PeerJS vai se conectar a: 0.peerjs.com (servidor padrão)');
+
   hostPeer = new Peer(code, PEER_OPTIONS);
+
   hostPeer.on('open', id => {
+    dbg('HOST', '✅ PEER OPEN! ID registrado no servidor: "' + id + '"');
+    dbg('HOST', '✅ O host está PRONTO para receber conexões!');
     currentRoomCode = id;
     document.getElementById('room-code-display').textContent = formatCodeDisplay(id);
     isHosting = true;
+
     setHostStatus('live', '🔴 AO VIVO — Compartilhe o código!');
     document.getElementById('btn-start').style.display = 'none';
     document.getElementById('btn-stop').style.display = '';
@@ -1147,70 +1392,114 @@ function initHostPeer() {
     document.getElementById('live-badge').classList.add('visible');
     document.getElementById('nav-viewers').classList.add('visible');
     document.getElementById('stats-section').style.display = '';
+
     generateQR(id);
     startUptime();
     startStatsPolling();
-    console.log('[CastLab] Host ready. Room:', id);
   });
+
   hostPeer.on('call', call => {
-    // Answer incoming viewer calls with our stream
+    dbg('HOST', '📞 Recebendo chamada de viewer! Peer remoto: ' + call.peer);
+    dbg('HOST', 'Respondendo com localStream (tracks: ' + (localStream ? localStream.getTracks().length : 'NULL!') + ')');
     call.answer(localStream);
     viewerCount++;
     updateViewers();
-    // Apply bitrate after ICE connects
-    const onIceChange = () => {
-      const state = call.peerConnection?.iceConnectionState;
-      if (state === 'connected' || state === 'completed') {
-        setTimeout(() => applyBitrateToCall(call), 300);
-        call.peerConnection?.removeEventListener('iceconnectionstatechange', onIceChange);
-      }
-    };
-    call.peerConnection?.addEventListener('iceconnectionstatechange', onIceChange);
+
+    // Monitor ICE state
+    if (call.peerConnection) {
+      dbg('HOST', 'PeerConnection criada. ICE state: ' + call.peerConnection.iceConnectionState);
+      call.peerConnection.addEventListener('iceconnectionstatechange', () => {
+        const state = call.peerConnection.iceConnectionState;
+        dbg('HOST-ICE', 'ICE state changed → ' + state);
+        if (state === 'connected' || state === 'completed') {
+          dbg('HOST-ICE', '✅ ICE CONECTADO! Stream deve estar fluindo.');
+          setTimeout(() => applyBitrateToCall(call), 300);
+        } else if (state === 'failed') {
+          dbgError('HOST-ICE', '❌ ICE FALHOU! Possível firewall/NAT bloqueando.');
+        } else if (state === 'disconnected') {
+          dbgWarn('HOST-ICE', 'ICE desconectou. Pode reconectar automaticamente...');
+        }
+      });
+
+      call.peerConnection.addEventListener('icegatheringstatechange', () => {
+        dbg('HOST-ICE', 'ICE gathering state: ' + call.peerConnection.iceGatheringState);
+      });
+
+      call.peerConnection.addEventListener('icecandidate', e => {
+        if (e.candidate) {
+          dbg('HOST-ICE', 'Candidato ICE: ' + e.candidate.type + ' ' + e.candidate.protocol + ' ' + e.candidate.address);
+        } else {
+          dbg('HOST-ICE', 'Coleta de candidatos ICE finalizada.');
+        }
+      });
+    } else {
+      dbgError('HOST', '⚠️ call.peerConnection é NULL!');
+    }
+
     call.on('close', () => {
+      dbg('HOST', 'Viewer desconectou. Peer: ' + call.peer);
       viewerCount = Math.max(0, viewerCount - 1);
       activeConns = activeConns.filter(c => c !== call);
       updateViewers();
     });
-    call.on('error', () => {
+
+    call.on('error', (e) => {
+      dbgError('HOST', 'Erro na call com viewer:', e);
       viewerCount = Math.max(0, viewerCount - 1);
       activeConns = activeConns.filter(c => c !== call);
       updateViewers();
     });
+
     activeConns.push(call);
-    console.log('[CastLab] Viewer connected. Total:', viewerCount);
+    dbg('HOST', 'Total de conexões ativas: ' + activeConns.length);
   });
+
+  hostPeer.on('connection', conn => {
+    dbg('HOST', '📡 Data connection recebida de: ' + conn.peer);
+  });
+
   hostPeer.on('error', err => {
-    console.error('[CastLab] Host error:', err.type, err.message);
+    dbgError('HOST', 'PEER ERROR! type="' + err.type + '" message="' + err.message + '"');
     if (err.type === 'unavailable-id') {
-      // ID conflict — retry with new code
+      dbgWarn('HOST', 'ID já em uso! Gerando novo código...');
       setTimeout(initHostPeer, 500);
     } else {
       setHostStatus('error', 'Erro: ' + (err.type || err.message));
       document.getElementById('btn-start').disabled = false;
     }
   });
+
   hostPeer.on('disconnected', () => {
+    dbgWarn('HOST', 'Desconectado do servidor de sinalização!');
     if (isHosting) {
-      console.log('[CastLab] Disconnected. Attempting reconnect...');
       setHostStatus('connecting', 'Reconectando...');
+      dbg('HOST', 'Tentando reconnect em 1s...');
       setTimeout(() => {
         if (isHosting && hostPeer && !hostPeer.destroyed) {
+          dbg('HOST', 'Chamando hostPeer.reconnect()...');
           hostPeer.reconnect();
         }
       }, 1000);
     }
   });
+
+  hostPeer.on('close', () => {
+    dbg('HOST', 'Peer fechado definitivamente.');
+  });
 }
+
 // ══════════════════════════════════════════════════════════
 //  HOST — STOP
 // ══════════════════════════════════════════════════════════
 function stopHost() {
+  dbg('HOST', '⏹ stopHost() chamado.');
   isHosting = false;
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   if (hostPeer) { try { hostPeer.destroy(); } catch(e) {} hostPeer = null; }
   activeConns = []; viewerCount = 0;
   prevBytes = 0; prevTs = 0;
   clearInterval(uptimeInterval); clearInterval(statsInterval);
+
   document.getElementById('preview-video').srcObject = null;
   document.getElementById('preview-placeholder').style.display = '';
   document.getElementById('preview-wrap').classList.remove('streaming');
@@ -1226,22 +1515,36 @@ function stopHost() {
   document.getElementById('room-code-display').textContent = '— — —';
   document.getElementById('qr-container').innerHTML =
     '<div class="qr-placeholder"><span>📷</span><span>SEM SINAL</span></div>';
+
   setHostStatus('off', 'Transmissão encerrada.');
   updateViewers();
   console.log('[CastLab] Host stopped.');
 }
+
 // ══════════════════════════════════════════════════════════
-//  VIEWER — JOIN
+//  VIEWER — JOIN (HEAVILY DEBUGGED)
 // ══════════════════════════════════════════════════════════
 function joinRoom() {
   let code = document.getElementById('join-input').value.trim();
+  dbg('VIEWER', '▶ joinRoom() chamado. Código digitado: "' + code + '"');
+
   if (!code) { showToast('⚠ Digite o código da sala!'); return; }
-  // Normalize: the display shows uppercase but PeerJS IDs are lowercase
+
+  // Normalize: display is uppercase, PeerJS IDs are lowercase
   code = code.toLowerCase();
-  if (viewerPeerInst) { try { viewerPeerInst.destroy(); } catch(e) {} }
+  dbg('VIEWER', 'Código normalizado (lowercase): "' + code + '"');
+
+  // Clean up any previous viewer
+  if (viewerPeerInst) {
+    dbg('VIEWER', 'Destruindo viewer peer anterior...');
+    try { viewerPeerInst.destroy(); } catch(e) {}
+    viewerPeerInst = null;
+  }
+
   document.getElementById('viewer-hint').style.display = 'none';
   document.getElementById('viewer-status').style.display = '';
   setViewerStatus('connecting', 'Conectando ao servidor...');
+
   // Open fullscreen viewer overlay
   const wrap = document.getElementById('viewer-fullscreen-wrap');
   wrap.classList.add('active');
@@ -1249,120 +1552,222 @@ function joinRoom() {
   document.getElementById('viewer-overlay').style.display = '';
   document.getElementById('viewer-overlay-text').textContent = 'CONECTANDO...';
   showConnectingSub('Estabelecendo conexão P2P');
-  viewerPeerInst = new Peer(PEER_OPTIONS);
-  let connectionTimeout = null;
+  // Make sure spinner is visible
+  const spinner = document.querySelector('#viewer-overlay .connecting-ring');
+  if (spinner) spinner.style.display = '';
+
   let retryCount = 0;
-  const MAX_RETRIES = 3;
-  const attemptCall = () => {
-    setViewerStatus('connecting', retryCount > 0 ? `Tentativa ${retryCount + 1}...` : 'Chamando transmissor...');
-    document.getElementById('viewer-overlay-text').textContent =
-      retryCount > 0 ? `TENTATIVA ${retryCount + 1} DE ${MAX_RETRIES + 1}` : 'CONECTANDO AO HOST...';
-    // ═══════════════════════════════════════════════════════
-    // FIX CRITICAL BUG: peer.call() REQUIRES a MediaStream!
-    // Passing null causes silent failure → "Host not found"
-    // Solution: pass an empty MediaStream
-    // ═══════════════════════════════════════════════════════
-    const emptyStream = new MediaStream();
-    const call = viewerPeerInst.call(code, emptyStream);
-    if (!call) {
-      console.error('[CastLab] peer.call returned null for code:', code);
-      if (retryCount < MAX_RETRIES) {
-        retryCount++;
-        setTimeout(attemptCall, 1500 * retryCount); // exponential-ish backoff
+  const MAX_RETRIES = 4;
+
+  function createViewerAndCall() {
+    dbg('VIEWER', '═══ TENTATIVA ' + (retryCount + 1) + '/' + (MAX_RETRIES + 1) + ' ═══');
+    dbg('VIEWER', 'Criando novo Peer (viewer) para se conectar ao servidor de sinalização...');
+
+    // CRITICAL FIX: Always create a FRESH peer instance for each attempt
+    // PeerJS marks a peer as unusable after peer-unavailable error
+    if (viewerPeerInst) {
+      try { viewerPeerInst.destroy(); } catch(e) {}
+      viewerPeerInst = null;
+    }
+
+    viewerPeerInst = new Peer(PEER_OPTIONS);
+
+    let connectionTimeout = null;
+    let streamReceived = false;
+
+    viewerPeerInst.on('open', viewerId => {
+      dbg('VIEWER', '✅ Viewer peer OPEN! Nosso ID temporário: "' + viewerId + '"');
+      dbg('VIEWER', 'Agora chamando host com código: "' + code + '"');
+
+      // Create empty MediaStream (PeerJS requires a stream to call)
+      const emptyStream = new MediaStream();
+      dbg('VIEWER', 'Criou MediaStream vazio para a chamada');
+
+      const call = viewerPeerInst.call(code, emptyStream);
+
+      if (!call) {
+        dbgError('VIEWER', '❌ peer.call() retornou NULL!');
+        dbgError('VIEWER', 'Possíveis causas:');
+        dbgError('VIEWER', '  1. O peer do viewer não está totalmente conectado');
+        dbgError('VIEWER', '  2. Bug interno do PeerJS');
+
+        if (retryCount < MAX_RETRIES) {
+          retryCount++;
+          const delay = 2000 * retryCount;
+          dbg('VIEWER', 'Retry em ' + delay + 'ms...');
+          document.getElementById('viewer-overlay-text').textContent = 'TENTATIVA ' + (retryCount + 1) + '...';
+          setTimeout(createViewerAndCall, delay);
+        } else {
+          setViewerStatus('error', 'Falha ao conectar após ' + (MAX_RETRIES + 1) + ' tentativas.');
+          document.getElementById('viewer-overlay-text').textContent = 'FALHA NA CONEXÃO';
+          showConnectingSub('peer.call retornou null repetidamente');
+          hideConnectingSpinner();
+        }
         return;
       }
-      setViewerStatus('error', 'Host não encontrado. Verifique o código.');
-      document.getElementById('viewer-overlay-text').textContent = 'HOST NÃO ENCONTRADO';
-      showConnectingSub('Verifique se o código está correto e o host está online');
-      hideConnectingSpinner();
-      return;
-    }
-    connectionTimeout = setTimeout(() => {
-      if (retryCount < MAX_RETRIES) {
-        retryCount++;
-        console.log('[CastLab] Timeout, retrying...', retryCount);
-        setTimeout(attemptCall, 1000);
-      } else {
-        setViewerStatus('error', 'Tempo esgotado. Verifique o código e tente novamente.');
-        document.getElementById('viewer-overlay-text').textContent = 'TEMPO ESGOTADO';
-        showConnectingSub('O host pode não estar mais online');
-        hideConnectingSpinner();
-      }
-    }, 12000);
-    call.on('stream', stream => {
-      clearTimeout(connectionTimeout);
-      console.log('[CastLab] Stream received!', stream.getTracks().map(t => t.kind + ':' + t.label));
-      const video = document.getElementById('stream-video');
-      video.srcObject = stream;
-      video.play().catch(() => {});
-      document.getElementById('viewer-overlay').style.display = 'none';
-      setViewerStatus('live', '✓ Stream recebido');
-      showToast('🎬 Conectado! Double-click para tela cheia');
-      // Start viewer stats
-      startViewerHud(call);
-    });
-    call.on('close', () => {
-      clearTimeout(connectionTimeout);
-      console.log('[CastLab] Call closed by host.');
-      setViewerStatus('error', 'Host encerrou a transmissão.');
-      document.getElementById('viewer-overlay').style.display = '';
-      document.getElementById('viewer-overlay-text').textContent = 'TRANSMISSÃO ENCERRADA';
-      showConnectingSub('O host parou de transmitir');
-      hideConnectingSpinner();
-    });
-    call.on('error', e => {
-      clearTimeout(connectionTimeout);
-      console.error('[CastLab] Call error:', e);
-      if (retryCount < MAX_RETRIES) {
-        retryCount++;
-        setTimeout(attemptCall, 1500 * retryCount);
-      } else {
-        setViewerStatus('error', 'Erro de conexão.');
-        document.getElementById('viewer-overlay-text').textContent = 'ERRO DE CONEXÃO';
-        showConnectingSub(e.type || e.message || 'Falha na conexão P2P');
-        hideConnectingSpinner();
-      }
-    });
-  };
-  viewerPeerInst.on('open', () => {
-    console.log('[CastLab] Viewer peer open. Calling host:', code);
-    attemptCall();
-  });
-  viewerPeerInst.on('error', err => {
-    console.error('[CastLab] Viewer peer error:', err.type, err.message);
-    clearTimeout(connectionTimeout);
-    if (err.type === 'peer-unavailable') {
-      // This means the host ID doesn't exist on the signaling server
-      if (retryCount < MAX_RETRIES) {
-        retryCount++;
-        document.getElementById('viewer-overlay-text').textContent = `TENTATIVA ${retryCount + 1}...`;
-        setTimeout(() => {
-          if (viewerPeerInst && !viewerPeerInst.destroyed) {
-            attemptCall();
+
+      dbg('VIEWER', '✅ peer.call() retornou objeto de chamada. Aguardando resposta do host...');
+
+      // Timeout for this attempt
+      connectionTimeout = setTimeout(() => {
+        if (streamReceived) return;
+        dbgWarn('VIEWER', '⏰ Timeout de 15s atingido nesta tentativa');
+
+        if (retryCount < MAX_RETRIES) {
+          retryCount++;
+          dbg('VIEWER', 'Criando novo peer para tentativa ' + (retryCount + 1) + '...');
+          document.getElementById('viewer-overlay-text').textContent = 'TENTATIVA ' + (retryCount + 1) + '...';
+          showConnectingSub('Reconectando...');
+          setTimeout(createViewerAndCall, 1000);
+        } else {
+          dbgError('VIEWER', '❌ Todas as tentativas esgotadas!');
+          setViewerStatus('error', 'Tempo esgotado. Host pode não estar online.');
+          document.getElementById('viewer-overlay-text').textContent = 'TEMPO ESGOTADO';
+          showConnectingSub('Verifique se o host está online e o código está correto');
+          hideConnectingSpinner();
+        }
+      }, 15000);
+
+      // Monitor ICE connection on viewer side
+      if (call.peerConnection) {
+        dbg('VIEWER-ICE', 'PeerConnection existe. ICE state: ' + call.peerConnection.iceConnectionState);
+
+        call.peerConnection.addEventListener('iceconnectionstatechange', () => {
+          const state = call.peerConnection.iceConnectionState;
+          dbg('VIEWER-ICE', 'ICE state → ' + state);
+          if (state === 'connected' || state === 'completed') {
+            dbg('VIEWER-ICE', '✅ ICE CONECTADO no viewer!');
+          } else if (state === 'failed') {
+            dbgError('VIEWER-ICE', '❌ ICE FALHOU! Possível firewall/NAT. Tentando TURN...');
+          } else if (state === 'checking') {
+            dbg('VIEWER-ICE', '🔍 Checando candidatos ICE...');
           }
-        }, 2000 * retryCount);
-        return;
+        });
+
+        call.peerConnection.addEventListener('icecandidate', e => {
+          if (e.candidate) {
+            dbg('VIEWER-ICE', 'Candidato: ' + e.candidate.type + ' ' + e.candidate.protocol + ' ' + (e.candidate.address || ''));
+          }
+        });
+
+        call.peerConnection.addEventListener('signalingstatechange', () => {
+          dbg('VIEWER-ICE', 'Signaling state: ' + call.peerConnection.signalingState);
+        });
+      } else {
+        dbgWarn('VIEWER', 'call.peerConnection ainda não existe (pode aparecer depois)');
       }
-      setViewerStatus('error', 'Sala não encontrada. Verifique o código.');
-      document.getElementById('viewer-overlay-text').textContent = 'SALA NÃO ENCONTRADA';
-      showConnectingSub('O código digitado não corresponde a nenhuma sala ativa');
-    } else {
-      setViewerStatus('error', 'Erro: ' + (err.type || 'falha'));
-      document.getElementById('viewer-overlay-text').textContent = 'ERRO: ' + (err.type || 'FALHA').toUpperCase();
-      showConnectingSub('Tente novamente em alguns segundos');
-    }
-    hideConnectingSpinner();
-  });
+
+      call.on('stream', stream => {
+        streamReceived = true;
+        clearTimeout(connectionTimeout);
+        dbg('VIEWER', '✅✅✅ STREAM RECEBIDO! ✅✅✅');
+        dbg('VIEWER', 'Tracks recebidas:', stream.getTracks().map(t => t.kind + ':' + t.label + ':' + t.readyState));
+
+        const video = document.getElementById('stream-video');
+        video.srcObject = stream;
+        video.play().catch(e => dbgWarn('VIEWER', 'video.play() erro (pode precisar interação):', e.message));
+
+        document.getElementById('viewer-overlay').style.display = 'none';
+        setViewerStatus('live', '✓ Stream recebido');
+        showToast('🎬 Conectado! Double-click para tela cheia');
+
+        startViewerHud(call);
+      });
+
+      call.on('close', () => {
+        clearTimeout(connectionTimeout);
+        dbg('VIEWER', 'Call fechada pelo host.');
+        setViewerStatus('error', 'Host encerrou a transmissão.');
+        document.getElementById('viewer-overlay').style.display = '';
+        document.getElementById('viewer-overlay-text').textContent = 'TRANSMISSÃO ENCERRADA';
+        showConnectingSub('O host parou de transmitir');
+        hideConnectingSpinner();
+      });
+
+      call.on('error', e => {
+        clearTimeout(connectionTimeout);
+        dbgError('VIEWER', 'Call ERROR:', e);
+
+        if (retryCount < MAX_RETRIES) {
+          retryCount++;
+          dbg('VIEWER', 'Retry após erro. Tentativa ' + (retryCount + 1) + '...');
+          setTimeout(createViewerAndCall, 2000 * retryCount);
+        } else {
+          setViewerStatus('error', 'Erro de conexão.');
+          document.getElementById('viewer-overlay-text').textContent = 'ERRO DE CONEXÃO';
+          showConnectingSub(e?.type || e?.message || 'Falha na conexão P2P');
+          hideConnectingSpinner();
+        }
+      });
+    });
+
+    viewerPeerInst.on('error', err => {
+      dbgError('VIEWER', 'PEER ERROR! type="' + err.type + '" message="' + err.message + '"');
+
+      if (err.type === 'peer-unavailable') {
+        dbgError('VIEWER', '❌ peer-unavailable = O ID "' + code + '" NÃO EXISTE no servidor PeerJS!');
+        dbgError('VIEWER', 'Possíveis causas:');
+        dbgError('VIEWER', '  1. O host não está mais online');
+        dbgError('VIEWER', '  2. O código foi digitado errado');
+        dbgError('VIEWER', '  3. O host usou um servidor PeerJS diferente');
+        dbgError('VIEWER', '  4. O servidor PeerJS perdeu o registro do host');
+
+        if (retryCount < MAX_RETRIES) {
+          retryCount++;
+          const delay = 2500 * retryCount;
+          dbg('VIEWER', 'RECRIANDO peer e tentando novamente em ' + delay + 'ms...');
+          document.getElementById('viewer-overlay-text').textContent = 'SALA NÃO ENCONTRADA · TENTATIVA ' + (retryCount + 1) + '...';
+          showConnectingSub('O host pode estar se reconectando...');
+          setTimeout(createViewerAndCall, delay);
+        } else {
+          setViewerStatus('error', 'Sala não encontrada após ' + (MAX_RETRIES + 1) + ' tentativas.');
+          document.getElementById('viewer-overlay-text').textContent = 'SALA NÃO ENCONTRADA';
+          showConnectingSub('Verifique se o host está online e o código está certo');
+          hideConnectingSpinner();
+        }
+      } else if (err.type === 'network' || err.type === 'server-error') {
+        dbgError('VIEWER', '❌ Erro de rede/servidor PeerJS!');
+        if (retryCount < MAX_RETRIES) {
+          retryCount++;
+          setTimeout(createViewerAndCall, 3000);
+        } else {
+          setViewerStatus('error', 'Erro de rede: ' + err.type);
+          document.getElementById('viewer-overlay-text').textContent = 'ERRO DE REDE';
+          showConnectingSub('Servidor PeerJS indisponível');
+          hideConnectingSpinner();
+        }
+      } else {
+        setViewerStatus('error', 'Erro: ' + (err.type || 'desconhecido'));
+        document.getElementById('viewer-overlay-text').textContent = 'ERRO: ' + (err.type || 'DESCONHECIDO').toUpperCase();
+        showConnectingSub(err.message || 'Tente novamente');
+        hideConnectingSpinner();
+      }
+    });
+
+    viewerPeerInst.on('close', () => {
+      dbg('VIEWER', 'Peer fechado.');
+    });
+
+    viewerPeerInst.on('disconnected', () => {
+      dbgWarn('VIEWER', 'Desconectado do servidor de sinalização.');
+    });
+  }
+
+  // Start the first attempt
+  createViewerAndCall();
 }
+
 // ─── VIEWER HELPERS ──────────────────────────────────────
 function hideConnectingSpinner() {
   const spinner = document.querySelector('#viewer-overlay .connecting-ring');
   if (spinner) spinner.style.display = 'none';
 }
+
 function showConnectingSub(text) {
   const sub = document.querySelector('#viewer-overlay .connecting-sub');
   if (sub) sub.textContent = text;
 }
+
 function disconnectViewer() {
   if (viewerPeerInst) { try { viewerPeerInst.destroy(); } catch(e) {} viewerPeerInst = null; }
   clearInterval(viewerHudTimer);
@@ -1376,6 +1781,7 @@ function disconnectViewer() {
   if (spinner) spinner.style.display = '';
   console.log('[CastLab] Viewer disconnected.');
 }
+
 // ─── VIEWER FULLSCREEN ───────────────────────────────────
 function toggleViewerFullscreen() {
   const wrap = document.getElementById('viewer-fullscreen-wrap');
@@ -1389,8 +1795,10 @@ function toggleViewerFullscreen() {
     document.exitFullscreen();
   }
 }
+
 // Double-click on viewer video → toggle fullscreen
 document.getElementById('stream-video').addEventListener('dblclick', toggleViewerFullscreen);
+
 // Mouse move → show HUD, then auto-hide after 3s
 let hudHideTimeout = null;
 document.getElementById('viewer-fullscreen-wrap').addEventListener('mousemove', () => {
@@ -1401,6 +1809,7 @@ document.getElementById('viewer-fullscreen-wrap').addEventListener('mousemove', 
     wrap.classList.remove('show-cursor');
   }, 3000);
 });
+
 // ─── VIEWER HUD STATS ────────────────────────────────────
 function startViewerHud(call) {
   clearInterval(viewerHudTimer);
@@ -1421,6 +1830,7 @@ function startViewerHud(call) {
     } catch(e) {}
   }, 2000);
 }
+
 // ══════════════════════════════════════════════════════════
 //  AUDIO TOGGLE
 // ══════════════════════════════════════════════════════════
@@ -1433,6 +1843,7 @@ function toggleAudio() {
   btn.innerHTML = audioEnabled ? '🔊&nbsp;Áudio ativo' : '🔇&nbsp;Áudio mudo';
   btn.classList.toggle('active', audioEnabled);
 }
+
 // ══════════════════════════════════════════════════════════
 //  QR CODE
 // ══════════════════════════════════════════════════════════
@@ -1450,6 +1861,7 @@ function generateQR(code) {
     container.innerHTML = '<div class="qr-placeholder"><span>⚠</span><span>QR indisponível</span></div>';
   }
 }
+
 // ══════════════════════════════════════════════════════════
 //  COPY UTILITIES
 // ══════════════════════════════════════════════════════════
@@ -1459,6 +1871,7 @@ function copyCode() {
     .then(() => showToast('📋 Código copiado!'))
     .catch(() => showToast('⚠ Não foi possível copiar'));
 }
+
 function copyLink() {
   if (!currentRoomCode) return;
   const url = location.origin + location.pathname + '?join=' + encodeURIComponent(currentRoomCode);
@@ -1466,6 +1879,7 @@ function copyLink() {
     .then(() => showToast('🔗 Link copiado!'))
     .catch(() => showToast('⚠ Não foi possível copiar'));
 }
+
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -1473,6 +1887,7 @@ function showToast(msg) {
   clearTimeout(t._timer);
   t._timer = setTimeout(() => t.classList.remove('show'), 3000);
 }
+
 // ══════════════════════════════════════════════════════════
 //  STATUS HELPERS
 // ══════════════════════════════════════════════════════════
@@ -1481,17 +1896,20 @@ function setHostStatus(state, text) {
   dot.className = 'dot dot-' + state;
   document.getElementById('host-status-text').textContent = text;
 }
+
 function setViewerStatus(state, text) {
   const dot = document.getElementById('viewer-dot');
   dot.className = 'dot dot-' + state;
   document.getElementById('viewer-status-text').textContent = text;
 }
+
 function updateViewers() {
   const s = viewerCount === 1 ? '1 espectador' : viewerCount + ' espectadores';
   document.getElementById('viewer-count').textContent = s;
   document.getElementById('stat-viewers').textContent = viewerCount;
   document.getElementById('viewer-count-nav').textContent = viewerCount;
 }
+
 function formatCodeDisplay(code) {
   // Show code in uppercase with visual spacing
   const upper = code.toUpperCase();
@@ -1500,6 +1918,7 @@ function formatCodeDisplay(code) {
   }
   return upper;
 }
+
 // ══════════════════════════════════════════════════════════
 //  UPTIME TIMER
 // ══════════════════════════════════════════════════════════
@@ -1519,6 +1938,7 @@ function startUptime() {
     navEl.textContent = txt;
   }, 1000);
 }
+
 // ══════════════════════════════════════════════════════════
 //  LIVE STATS POLLING
 // ══════════════════════════════════════════════════════════
@@ -1528,9 +1948,11 @@ function startStatsPolling() {
     if (!isHosting || activeConns.length === 0) return;
     const call = activeConns[0];
     if (!call?.peerConnection) return;
+
     try {
       const stats = await call.peerConnection.getStats();
       let fps = null, bytesSent = 0, frameWidth = null, frameHeight = null;
+
       stats.forEach(r => {
         if (r.type === 'outbound-rtp' && r.kind === 'video') {
           fps = r.framesPerSecond || null;
@@ -1539,6 +1961,7 @@ function startStatsPolling() {
           frameHeight = r.frameHeight;
         }
       });
+
       const now = Date.now();
       let bitrateMbps = null;
       if (prevTs > 0 && bytesSent > prevBytes) {
@@ -1547,6 +1970,7 @@ function startStatsPolling() {
       }
       prevBytes = bytesSent;
       prevTs = now;
+
       if (fps !== null) {
         const fpsVal = Math.round(fps);
         document.getElementById('stat-fps').innerHTML = fpsVal + '<span class="stat-card-unit">fps</span>';
@@ -1564,6 +1988,7 @@ function startStatsPolling() {
     } catch(e) {}
   }, 1200);
 }
+
 // ══════════════════════════════════════════════════════════
 //  GENERATE PEER ID (short readable + unique)
 // ══════════════════════════════════════════════════════════
